@@ -984,6 +984,50 @@ body:not(.portrait) .cupWin p{display:none}
   .inviteBtn{font-size:1.63cqw}
   .clubHint,.clubResult .goalStamp{font-size:1.57cqw}
 }
+#statChoice{z-index:20;outline:none;background:#0b082bb8}
+#statChoice .sheet{
+ width:min(90%,48cqw);gap:1.66cqh;padding:2cqw 2.5cqw;border-color:#8e89bd;
+ justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+#statChoice .sheet>*{flex-shrink:0}
+#statChoice .statsIntro{display:flex;align-items:center;justify-content:center;gap:1.4cqw;margin-bottom:.42em}
+#statChoice .face{width:min(5.4cqw,10cqh);transform:rotate(-7deg)}
+#statChoice .face:last-child{transform:rotate(7deg)}
+#statChoice h2{font-size:max(19px,2.6cqw)}
+#statChoice .statsLead{color:var(--gold);font-size:var(--btn)}
+#statChoice .statsNote{color:var(--mute)}
+#statChoice a{font-size:var(--txt);color:var(--mint);text-underline-offset:.19em;align-self:center;padding:.32em .4em;touch-action:manipulation}
+#statChoice .statsActions{display:grid;grid-template-columns:1fr 1fr;gap:1.1cqw}
+#statChoice button{border-color:#13102d;padding:.3em .25em;--color:#3b386f;--light:#7776ad;--shadow:#23234c}
+.settingsSheet:has(.statsButton){gap:1.38cqh;padding-block:2.6cqh;overflow-y:auto;touch-action:pan-y;justify-content:flex-start}
+.settingsSheet:has(.statsButton)>*{flex-shrink:0}
+.portrait #statChoice .sheet{width:min(92%,560px);padding:3.1cqh 5cqw;gap:1.65cqh}
+.portrait #statChoice .statsIntro{gap:2.1cqw}
+.portrait #statChoice h2{font-size:clamp(19px,5.4cqw,31px)}
+.portrait #statChoice .face{width:min(11.2cqw,7cqh)}
+.portrait #statChoice .statsActions{gap:2cqw}
+.portrait #statChoice button{font-size:clamp(13px,3.7cqw,21px)}
+.portrait #statChoice p{font-size:clamp(14px,3.84cqw,20px)}
+.portrait #statChoice .statsLead{font-size:clamp(16px,4.56cqw,22px);line-height:1.25}
+.portrait #statChoice a{font-size:clamp(14px,3.75cqw,20px)}
+@container(max-height:495px) and (min-aspect-ratio:1.21){
+ #statChoice .sheet{width:80%;gap:1.29cqh;padding:3cqh 3.65cqw}
+ #statChoice .statsIntro{margin:0}
+ #statChoice p,#statChoice a{font-size:max(12px,3.84cqh);line-height:1.28}
+ #statChoice .statsLead{font-size:max(14px,4.25cqh)}
+ #statChoice .statsActions{gap:2cqw}
+ #statChoice button{font-size:max(13px,4.3cqh);min-height:12cqh}
+ .settingsSheet:has(.statsButton){width:62%;gap:1cqh;padding:2.4cqh 2.2cqw}
+ .settingsSheet:has(.statsButton) button{min-height:9.1cqh;padding-block:.15em}
+ .settingsSheet:has(.statsButton) .toggle em{padding-block:.12em}
+}
+@container(max-height:590px) and (max-aspect-ratio:1.21){
+ .portrait #statChoice .sheet{padding:2.6cqh 4.5cqw;gap:1.25cqh}
+ .portrait #statChoice .statsActions{grid-template-columns:1fr;gap:1.08cqh}
+ .portrait #statChoice button{font-size:15px}
+ .portrait .settingsSheet:has(.statsButton){padding-block:2.1cqh;gap:1.1cqh}
+}
+
 </style>
 </head>
 <body>
@@ -1000,7 +1044,7 @@ body:not(.portrait) .cupWin p{display:none}
 <noscript>Включи JavaScript, чтобы запустить игру.</noscript>
 <script>
 'use strict';
-// Версия для скачивания работает без сети. На портале подключается только клиент Telegram.
+// Версия для скачивания работает без сети. В веб-версии поддерживается клиент Telegram.
 const host=(()=>{
   let api,back,active=false,view='home',onFull;
   const root=document.documentElement,body=document.body;
@@ -1454,7 +1498,9 @@ const host=(()=>{
     const now = ctx.currentTime;
     const u = track.beat / 4;
     // После долгого зависания кадра не проигрываем пропущенную очередь ударов.
+     const previousIndex = track.next;
     track.next = Math.max(track.next, Math.ceil((now - .044 - track.zero) / u));
+     if (track.next > previousIndex) window.LapkiStats?.skip(track.next - previousIndex);
     for (; track.zero + track.next * u < now + .16; track.next++) {
       step(track.next, Math.max(now, track.zero + track.next * u));
     }
@@ -3349,6 +3395,7 @@ function collect(p,index){
   const q=quest(p,index);
   if(!q.ready||q.claimed)return;
   p.coins+=q.coins;p.xp+=50;p.claimed.push(index);
+   window.LapkiStats?.count('quest');
 }
 function chest(p,ch){
   if(!chestReady(p,ch))return;
@@ -4137,6 +4184,7 @@ function meetScreen(i=meetIndex){
 function clubFinish(summary){
   const i=meetIndex,m=seriesOf(i),host=hosts[m],l=r.level,elapsed=Math.round(r.doneAt)+1;
   const info=rewardClub(progress,i,summary,elapsed,r.trace);
+   if(info.newBadge)window.LapkiStats?.count('badge');
   const extra=info.won?'Новый платок «'+host.cloth+'»':info.newBadge?host.reward+'!':info.badge?'Значок уже в коллекции':clubGoal(i);
   const last=i%8===7;
   const detail=info.badge&&m===1?'Цель ×'+l.limitGoal+' · серия ×'+summary.best:
@@ -4297,6 +4345,210 @@ async function copyRun(){
   status.textContent=ok?'Ссылка скопирована!':'Зажми ссылку и выбери «Копировать»';
   if(ok){status.classList.add('mint');Band.fx('star')}
 }
+
+</script>
+<script>
+'use strict';
+// Этот модуль и все точки его вызова входят только в согласованную веб-сборку.
+window.LapkiStats=(()=>{
+  const site='https://tribe.tsdpu.org/lapki/';
+  let key,url,enabled=false,opened=false,ranked=0,active,panel,timeout;
+  const queue=[],pending=new Set();
+  function source(){
+    if(location.origin!=='https://allgrit.github.io'||!/^\/lapy-v-takt-tg\/(index\.html)?$/.test(location.pathname))return;
+    if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+    if(window.top!==window.self){
+      const chain=location.ancestorOrigins;
+      if(!host.telegram||chain?.length!==1||chain[0]!=='https://web.telegram.org')return;
+    }
+    if(host.telegram)return 'tg';
+    if(!/(?:^|[?&#])tgWebApp/i.test(location.hash+location.search))return 'play';
+  }
+  function allowed(){
+    if(!enabled)return false;
+    try{if(localStorage.getItem(key)==='1')return true}catch{}
+    stop();
+    return false;
+  }
+  function stop(){
+    enabled=false;active=null;queue.length=0;clearTimeout(timeout);timeout=undefined;
+    for(const controller of pending)controller.abort();
+    pending.clear();
+  }
+  function schedule(ms){
+    if(timeout!==undefined){
+      if(ms>0)return;
+      clearTimeout(timeout);
+    }
+    timeout=setTimeout(flush,ms);
+  }
+  function add(event){
+    if(!enabled||queue.length>=80)return;
+    queue.push(event);
+    schedule(queue.length>=20?0:8000);
+  }
+  function count(e){add({e})}
+  function flush(){
+    clearTimeout(timeout);timeout=undefined;
+    if(!queue.length||!allowed())return;
+    // Все ключи и значения в сообщении заданы игрой. При потере сети не повторяем.
+    const body=JSON.stringify({events:queue.splice(0,20)});
+    if(queue.length)schedule(2500);
+    const controller=new AbortController();
+    pending.add(controller);
+    const timer=setTimeout(()=>controller.abort(),6000);
+    fetch(url,{method:'POST',body,headers:{'Content-Type':'application/json'},
+      signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
+      cache:'no-store',redirect:'error',keepalive:true})
+      .catch(()=>{}).finally(()=>{clearTimeout(timer);pending.delete(controller)});
+  }
+  function setEnabled(value){
+    if(!value)return stop();
+    enabled=true;
+    if(!opened){opened=true;count('open');schedule(0)}
+  }
+  function show(){
+    if(!key||panel)return;
+    panel=document.createElement('section');
+    panel.id='statChoice';panel.className='veil';panel.tabIndex=-1;
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+    panel.setAttribute('aria-labelledby','statsTitle');panel.setAttribute('aria-describedby','statsDetails');
+    panel.innerHTML='<div class="sheet"><div class="statsIntro">'+face(3)+
+      '<h2 id="statsTitle">Статистика игры</h2>'+face(4)+'</div>'+
+      '<p class="statsLead">'+(enabled?'Статистика включена':'Поможешь настроить сложность трасс?')+'</p>'+
+      '<p id="statsDetails">С твоего разрешения игра считает забеги, награды, ошибки, попадания в ритм и задержки. На tribe.tsdpu.org уходят итоги без имени, профиля и записи касаний.</p>'+
+      '<p class="statsNote">'+(enabled?'При отключении отправка прекратится. Прогресс и награды сохранятся.':'Выбор не влияет на игру. Изменить его можно в настройках.')+'</p>'+
+      '<a href="'+site+'privacy" target="_blank" rel="noopener noreferrer">Что и как считаем ↗</a>'+
+      '<div class="statsActions">'+btn('statsNo',enabled?'Выключить':'Без статистики')+btn('statsYes',enabled?'Оставить':'Разрешить')+'</div></div>';
+    panel.addEventListener('click',e=>{
+      const id=e.target.closest('button')?.dataset.act;
+      if(id==='statsNo'||id==='statsYes')close(id==='statsYes');
+    });
+    menu.inert=true;game.append(panel);host.screenChanged('stats');
+    panel.focus({preventScroll:true});
+  }
+  function close(choice){
+    panel.remove();panel=null;menu.inert=false;host.screenChanged(screen);
+    if(choice!==undefined){
+      // Запоминаем согласие отдельно от сохранения игры и отдельно для каждой площадки.
+      try{localStorage.setItem(key,choice?'1':'0');setEnabled(choice)}
+      catch{stop();toastMessage('Статистика выключена. Сохранить выбор не удалось.')}
+    }
+    if(screen==='settings'){
+      options();menu.querySelector('[data-act="statsChoice"]')?.focus({preventScroll:true});
+    }
+  }
+  function ready(){
+    if(key||!storage||!window.fetch||!window.AbortController)return;
+    const target=source();
+    if(!target){
+      document.getElementById('tg')?.addEventListener('load',ready,{once:true});
+      return;
+    }
+    const check=new URLSearchParams(location.search).has('lapki_check');
+    const pref='lapkiStats1:'+target+(check?':check':'');
+    let saved;
+    try{saved=localStorage.getItem(pref)}catch{return}
+    key=pref;
+    url=site+'api/metrics?source='+target+(check?'&check=1':'');
+    if(saved==='1')setEnabled(true);
+    else if(saved!=='0'&&['home','duel'].includes(screen))show();
+    if(screen==='settings')options();
+    addEventListener('keydown',e=>{
+      if(!panel)return;
+      e.stopImmediatePropagation();
+      if(e.code==='Escape'){e.preventDefault();close(enabled?undefined:false)}
+      if(e.code==='Tab'){
+        const controls=panel.querySelectorAll('a,button');
+        const i=Array.prototype.indexOf.call(controls,document.activeElement);
+        e.preventDefault();
+        controls[(i<0?(e.shiftKey?controls.length-1:0):(i+(e.shiftKey?-1:1)+controls.length)%controls.length)].focus();
+      }
+    },true);
+    addEventListener('storage',e=>{
+      if(e.key!==key&&e.key!==null)return;
+      if(e.newValue!=='1')stop();
+      if(panel)close();
+      else if(screen==='settings')options();
+    });
+    addEventListener('pageshow',e=>{if(e.persisted)allowed()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else allowed()});
+    addEventListener('pagehide',e=>{if(!e.persisted)end('leave');flush()});
+  }
+  function action(id){
+    if(panel){
+      if(id==='back')close(enabled?undefined:false);
+      return true;
+    }
+    if(id==='statsChoice'){show();return true}
+    if(id==='offer')count('share');
+  }
+  function settingsButton(){
+    if(!key)return '';
+    return btn('statsChoice','Статистика игры<em>'+(enabled?'Вкл':'Выкл')+'</em>','statsButton toggle'+(enabled?' on':''));
+  }
+  function courseNumber(l){
+    if(l.drill)return ['school',Number(l.id.slice(1))+1];
+    if(r.practice)return ['practice',1];
+    if(relay)return ['relay',1];
+    if(l.stage!=null)return [l.encore?'encore':'cup',l.stage+1];
+    if(l.meet!=null)return [context==='duel'?'duel':'club',l.meet+1];
+    return selected===8?['daily',1]:['arcade',selected+1];
+  }
+  function start(){
+    if(!allowed())return;
+    end('restart');
+    const [mode,n]=courseNumber(r.level);
+    const training=Number(mode==='school'||mode==='practice');
+    const bpm=r.bpm<100?0:r.bpm<120?1:r.bpm<140?2:3;
+    const rhythm=training?null:{e:'rhythm',bpm,perfect:0,early:0,late:0,miss_early:0,miss_late:0,frames:0,slow:0,skipped:0};
+    active={mode,n,training,rhythm,obstacles:{},last:0};
+    add({e:'start',mode,n,dog:runnerId()});
+    if(!training){
+      ranked++;
+      if(ranked===1)count('first_start');
+      if(ranked===2)count('second_start');
+    }
+  }
+  function step(index,penalty,refusals,steps,missed){
+    if(!active)return;
+    const {obstacles,training,rhythm}=active;
+    const gear=r.level.obstacles[index]?.type;
+    if(gear&&(r.idx>index||r.penalty>penalty)){
+      const entry=obstacles[gear]??={e:'obstacle',gear,training,clear:0,fault:0,refusal:0};
+      const kind=r.refusals>refusals?'refusal':r.penalty>penalty?'fault':'clear';
+      entry[kind]=Math.min(kind==='clear'?20:100,entry[kind]+1);
+    }
+    if(rhythm&&(r.steps>steps||r.missed!==missed)){
+      const off=(r.beat-Math.round(r.beat))*r.period;
+      const side=off<0?'early':'late';
+      const kind=r.missed!==missed?'miss_'+side:Math.abs(off)<=.082?'perfect':side;
+      rhythm[kind]=Math.min(256,rhythm[kind]+1);
+    }
+  }
+  function frame(ms){
+    if(!active?.rhythm||r.beat<0||r.doneAt!==undefined)return;
+    const t=active.rhythm;
+    if(active.last&&t.frames<60000){t.frames++;if(ms-active.last>50)t.slow++}
+    active.last=ms;
+  }
+  function skip(n){
+    if(n>0&&active?.rhythm&&screen==='playing'&&r.beat>=0)
+      active.rhythm.skipped=Math.min(1000,active.rhythm.skipped+n);
+  }
+  function end(outcome){
+    if(!active)return;
+    const {mode,n,obstacles,rhythm}=active;
+    active=null;
+    const clear=outcome==='clear';
+    add({e:'end',mode,n,outcome,stars:clear?tally(r).stars:0});
+    if(clear&&rhythm&&ranked===1)count('first_clear');
+    for(const entry of Object.values(obstacles))add(entry);
+    if(rhythm)add(rhythm);
+    schedule(0);
+  }
+  return {ready,action,settingsButton,count,start,step,frame,skip,end,pause(){if(active)active.last=0}};
+})();
 
 </script>
 <script>
@@ -4765,12 +5017,13 @@ function options(){
     ${toggle('Подсказки на поле','hint',settings.guide)}
     ${toggle('Меньше вспышек','calm',settings.calm)}
     ${host.telegram?toggle('Вибрация','haptics',settings.haptics):''}
+    ${window.LapkiStats?.settingsButton()||''}
     ${row(btn('about','Об игре')+btn('back','Готово','gold'))}`,'settingsSheet');
 }
 function about(){
   modal('about',`<h1>Лапки в такт</h1><p>Пиксельное путешествие Хлои и Эйвы, двух аусси из «Дневника Хлои». Музыка звучит в реальном времени. Для точной игры попробуй проводные наушники.</p>
     <p>За основу взяли правила аджилити РКФ и тренировки из «Дневника Хлои». Короткие связки, ритм, сердца и портал придуманы для игры.</p>
-    <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Версия 1.0.1. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
+    <p class="minor">Прогресс хранится на этом устройстве. Платежей нет. Версия 1.1. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
     ${btn('settings','К настройкам','gold')}`,'aboutSheet');
 }
 function relayLevel(){
@@ -4819,6 +5072,7 @@ function start(){
   r.portrait=host.port;
   drawDungeon(c,l.theme,0,-3,true);
   raceUI();r.zero=Band.now()+.04+r.period*3;
+   window.LapkiStats?.start();
   Band.play(l.song??l.theme,r.bpm,r.zero,((l.stage??l.meet??selected)+(l.leg||0))%4*4);
 }
 function raceUI(){
@@ -4910,6 +5164,7 @@ function raceTick(){
 
 function pause(){
   if(screen!=='playing'||r.win||r.fail)return;
+   window.LapkiStats?.pause();
   Band.suspend();
   modal('paused',`<h1>Пауза</h1><p>${r.level.name} · ${runners[runnerId()]}</p>
     ${btn('resume',icon('play')+'Продолжить','gold')}
@@ -4921,6 +5176,7 @@ function resume(){
   raceUI();Band.resume();
 }
 function leave(){
+   window.LapkiStats?.end('leave');
   if(screen==='paused')Band.resume();
   if(context==='school')return school();
   if(context==='meet')return meetScreen();
@@ -4936,6 +5192,7 @@ function resultStats(s,n){
     <span><small>Штраф</small>${s.penalty}</span></div>`;
 }
 function postRace(){
+   window.LapkiStats?.end(r.win?'clear':r.fail==='Снятие'?'removed':'timeout');
   const current=report(r,runnerId());
   lock=performance.now()+260;theme('');Band.fx(r.win?'win':'miss');vibrate(r.win?'success':'error');
   if(context==='school')return classFinish();
@@ -4998,6 +5255,7 @@ function postRace(){
     store();
   }
   const trophy=awards&&focus%8===7&&!encore;
+   if(trophy&&awards.first)window.LapkiStats?.count('cup');
   const lastEncore=encore&&awards?.first&&crowned(progress);
   const actNext=practice?'start':trophy?'light':lastEncore?'encoreWin':awards?'forward':!tour&&selected<7?'more':'restart';
   const nextLabel={start:'В зачёт',light:'Зажечь огонь',encoreWin:'К награде',forward:awards?.next===focus?'К трассам':'Дальше',more:'Следующая трасса',restart:'Повторить'}[actNext];
@@ -5048,6 +5306,7 @@ function restart(){
 }
 function act(id){
   if(!id||performance.now()<lock)return;
+   if(window.LapkiStats?.action(id))return;
   if(screen!=='paused')Band.unlock();
   if(screen!=='paused'&&!['pause','mute','run'].includes(id))Band.fx(['back','home','leave'].includes(id)?'back':'select');
   const match=/^(n|region|dog|a|leg|claim|color|trail|outfit|drill|openClub|meet)(\d+)$/.exec(id);
@@ -5193,7 +5452,9 @@ function step(dir){
   if(screen!=='playing'||r.win||r.fail)return;
   sync();
   const prev=r.idx,hit=r.penalty;
+   const refusals=r.refusals,steps=r.steps,missed=r.missed;
   move(r,dir);
+   window.LapkiStats?.step(prev,hit,refusals,steps,missed);
   recordTrace(r,runnerId());
   if(r.idx>prev)vibrate('light');
   if(r.penalty>hit)vibrate('error');
@@ -5254,6 +5515,7 @@ function frame(ms){
   if(screen==='playing'){
     h.clearRect(0,0,640,360);
     sync();raceTick();
+     window.LapkiStats?.frame(ms);
     if(r.doneAt!==undefined&&r.beat-r.doneAt>1.08)postRace();
   }else if(screen==='calibrate')tuneTick();
   else if(screen==='map'){
@@ -5274,6 +5536,7 @@ function frame(ms){
 }
 scene.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${3+(i*131)%95}%;top:${16+(i*77)%88}%;animation-delay:-${i*.33}s;animation-duration:${4+i%6}s"></i>`).join('');
 costume();audio();openRun();requestAnimationFrame(frame);
+ window.LapkiStats?.ready();
 
 </script>
 </body>
