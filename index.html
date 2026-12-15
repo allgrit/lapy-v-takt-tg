@@ -291,10 +291,14 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .plan,.guideSheet,.resultSheet,.handoffSheet,.aboutSheet{width:47cqw}
 .plan{width:59cqw;padding:1cqw 2cqw}
 .planhead,.subhead{justify-content:space-between}
-.plan #big{width:100%;height:auto;max-height:53cqh;object-fit:contain}
+.plan #big{width:100%;height:auto;min-height:0;max-height:51cqh;object-fit:contain;cursor:pointer}
 .plan p{font-size:var(--tiny)}
-.plan p b{color:var(--accent)}
-.chartLegend{display:flex;gap:.4em 1em;flex-wrap:wrap;justify-content:center;font-size:var(--tiny);color:var(--gold)}
+.plan p{min-height:3em;display:grid;align-items:center}
+.readLine{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+.readLine h3{color:var(--gold)}
+.readLine small{font-size:.78em;color:var(--mint)}
+.readLine .icon{color:var(--gold)}
+.miniField[data-act=preview]::before{position:absolute;z-index:1;left:0;bottom:0;padding:.32em .48em;background:#110f29e0;color:var(--mint);content:'Разбор';font-size:var(--tiny)}
 .subhead{justify-content:center}
 .subhead>svg{font-size:1.85em;color:var(--gold)}
 .guideSheet,.aboutSheet,.resultSheet{gap:1.5cqw}
@@ -504,6 +508,8 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .portrait .arcFooter{height:9.6%}
 .portrait .arcFooter button{font-size:var(--tiny);padding:.3em .5em;max-width:51%;min-height:80%}
 .portrait .planhead h2{font-size:var(--btn)}
+.portrait .plan p{min-height:4.4em;font-size:var(--txt)}
+.portrait .readLine h3{font-size:min(4.6cqw,19px)}
 .portrait .resultSheet{gap:1.8cqh}
 .portrait .resultSheet .stars{font-size:9.8cqw}
 .portrait .resultsGrid span{justify-content:center;align-content:space-between;align-items:start;grid-template-rows:1fr auto}
@@ -672,6 +678,16 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 #tuneActions button{padding-inline:.22em}
 @container(max-height:590px){.settingsSheet{gap:1.2cqh}}
 
+
+#actionHint.cue{color:var(--mint)}
+#actionHint.wait{color:var(--gold)}
+#target.longName{font-size:1.61cqw}
+.portrait #target.longName{font-size:min(var(--btn),3.9cqw)}
+.portrait .hudTask{width:68%}
+.portrait #actionHint{white-space:nowrap;justify-self:start;font-size:min(var(--txt),3.87cqw)}
+.portrait #lead{font-size:min(var(--tiny),3.18cqw)}
+.portrait .pips{gap:.37em}
+.portrait .pips i{width:.52em;height:.52em}
 </style>
 </head>
 <body>
@@ -2284,8 +2300,38 @@ const host=(()=>{
 // Координаты идут вдоль двух осей изометрического поля.
 const vectors={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 const dirs=Object.keys(vectors), glyph=['↗','↘','↙','↖'], keys=['W','D','S','A'];
-const names={J:'Барьер',O:'Шина',T:'Тоннель',A:'Горка',D:'Бум',S:'Качели',W:'Слалом',L:'В длину',F:'Финиш'};
-const tip={J:'Прыгни через планку',O:'Прыгни в шину',L:'Прыжок в длину',T:'Войди в тоннель',A:'Шагай до жёлтой зоны',D:'Пройди по доске',S:'Дождись спуска',W:'Иди зигзагом',F:'Войди в портал'};
+const jumps='JOLHB';
+const names={J:'Барьер',B:'Сдвоенный барьер',H:'Стенка',O:'Шина',T:'Туннель',A:'Горка',D:'Бум',S:'Качели',W:'Слалом',L:'Прыжок в длину'};
+// Короткие сигналы из тренировок Хлои. У каждой пары свой набор команд.
+const cues={J:'Бар!',B:'Бар!',T:'Низ!',W:'Трр!',A:'Гора!',D:'Бум-бум!'};
+function handling(r,ob,hold){
+  if(hold)return hold;
+  if(!ob)return r.lamps.length?'Осталось зажечь '+r.lamps.length:'Вперёд на финиш!';
+  const k=ob.type;
+  if(r.part){
+    if(k==='W')return r.part===6?'До последней стойки!':'Держи ритм до выхода';
+    if(k==='S')return r.part===1?'За ось, потом выдержка':'«Да!» · сход';
+    if(r.part===ob.tiles.length){
+      const next=r.level.obstacles[r.idx+1],to=next?.entry||r.level.end;
+      const forward=same(ob.exit,to)?next?.dir===ob.dir:toDir(ob.exit,to)===ob.dir;
+      return k==='D'&&forward?'Зона · «Гоу-гоу!»':'Через зону схода';
+    }
+    return k==='A'?'Через конёк к зоне':'Веди до зоны схода';
+  }
+  if(!same(r.pos,ob.entry)){
+    if(ob.gate)return 'Заход на золотой сигнал';
+    if(k==='W')return 'Первая стойка слева';
+    if(k==='T')return 'Вход со стороны номера';
+    if(k==='S')return 'На входную зону';
+    if(k==='O'||k==='B'||k==='L')return 'Прямой заход';
+    return 'Заход со стороны номера';
+  }
+  if(cues[k])return '«'+cues[k]+'»';
+  if(k==='S')return 'Качели · на зону';
+  if(k==='O')return 'Через центр шины';
+  if(k==='L')return 'Прямо через все секции';
+  return 'Прямо между стойками';
+}
 const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
 const frac=x=>x-Math.floor(x), key=([x,y])=>x+9*y;
 const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
@@ -2400,8 +2446,8 @@ function hint(r) {
 }
 function waiting(r,b=Math.max(r.last+1,Math.round(r.beat))){
   const o=r.level.obstacles[r.idx];
-  if(o?.type==='S'&&r.part===2&&b<r.pivot+2)return 'Качели опускаются';
-  if(o?.gate&&(b&1)&&same(r.pos,o.entry))return 'Дождись золота';
+  if(o?.type==='S'&&r.part===2&&b<r.pivot+2)return 'Жди касания земли';
+  if(o?.gate&&(b&1)&&same(r.pos,o.entry))return 'Жди золотого сигнала';
   return '';
 }
 // Тень проходит те же клетки и снаряды. Перед новым поворотом она берёт короткую паузу.
@@ -2429,8 +2475,19 @@ function sound(r,name){if(!r.silent)Band.fx(name)}
 function fault(r,text,refusal){
   r.combo=0;
   if(refusal)r.refusals++;
-  r.penalty+=5;sound(r,'miss');message(r,text,'#ff958c');
-  if(!r.practice&&r.refusals>=3){r.fail='Три отказа';r.doneAt=r.beat}
+  r.penalty+=5;r.incident=text;
+  sound(r,'miss');message(r,(refusal?'Отказ':'Ошибка')+' +5 · '+text,'#ff958c');
+  if(!r.practice&&r.refusals>=3){r.fail='Снятие';r.reason='Три отказа';r.doneAt=r.beat}
+}
+function blocked(r,text){
+  r.combo=0;message(r,text,'#ffc3b3');sound(r,'back');
+}
+// В основной кампании страховка не даёт взять препятствие вне очереди.
+// После кубка в режиме «На бис» такой заход приводит к снятию.
+function outOfOrder(r,text,why){
+  if(r.practice||!r.level.encore)return blocked(r,text);
+  r.fail='Снятие';r.reason=why;r.doneAt=r.beat;
+  sound(r,'miss');message(r,'Снятие','#ff958c');
 }
 function count(r,key){r.counts[key]=(r.counts[key]||0)+1}
 function move(r,dir){
@@ -2447,27 +2504,49 @@ function move(r,dir){
   r.last=beat;r.dir=dir;
   let q=shift(r.pos,dir),style='run',ob=r.level.obstacles[r.idx],finish=false,via;
   const hold=waiting(r,beat);
-  if(hold&&(!ob.gate||dir===ob.dir)){
-    message(r,hold);sound(r,'tick');return;
-  }
+  if(hold&&ob.gate&&dir===ob.dir){message(r,hold);sound(r,'tick');return}
   const delay=ob?.gate&&same(r.pos,ob.entry)&&beat===r.prev+2&&!(beat&1);
+  let mistake;
   if(ob&&same(r.pos,target(r))&&same(q,ob.path[r.part+1])) {
     r.part++;
-    if('JOLT'.includes(ob.type)){
+    if(jumps.includes(ob.type)||ob.type==='T'){
       style=ob.type==='T'?'tunnel':'jump';
       r.part=ob.path.length-1;q=ob.exit;
     }
+    if(ob.type==='W')style='weave';
     if(ob.type==='S'&&r.part===2)r.pivot=beat;
-    if(r.part===ob.path.length-1){
-      finish=true;r.idx++;r.part=0;count(r,ob.type);
-      if(ob.gate)count(r,'gates');
-    }
+    if(hold&&ob.type==='S')mistake='Ранний сход';
+    finish=r.part===ob.path.length-1;
   }else if(r.part){
-    return fault(r,ob.type==='W'?'Сохрани зигзаг':'Держись доски',false);
+    if(ob.type==='W'){
+      // Каждый неверный вход — отдельный отказ. После входа ошибку
+      // исправляем в том же створе, штраф за этот слалом начисляем один раз.
+      if(r.slalomFault===r.idx)return blocked(r,'Исправь слалом');
+      r.slalomFault=r.idx;
+      return fault(r,'Слалом',false);
+    }
+    if(!walkable(r,q))return blocked(r,'К зоне схода');
+    if(r.part<ob.tiles.length){
+      const from=r.pos;
+      r.pos=ob.entry;r.part=0;r.anim={from,to:r.pos,ob,t:r.beat,style:'run'};
+      return fault(r,'Соскок',true);
+    }
+    // Боковой прыжок мимо сходной зоны завершает препятствие со штрафом.
+    mistake='Пропуск зоны';finish=true;style='dismount';
   }else if(!walkable(r,q)){
-    const wall=!inside(q)||r.floor.get(key(q))==='rock';
-    if(wall){message(r,'Тут стена','#ffc3b3');sound(r,'back');r.combo=0;return}
-    return fault(r,r.floor.get(key(q))===ob?'Вход со стрелки':ob?'Ищи №'+(r.idx+1):'Ищи финиш',true);
+    const other=inside(q)&&r.floor.get(key(q));
+    if(!other||other==='rock')return blocked(r,'Тут стена');
+    const reverse=same(r.pos,other.exit)&&same(q,other.tiles.at(-1));
+    if(other!==ob){
+      const cue=ob?'Сначала №'+ob.num:'К финишу!';
+      if(reverse||same(r.pos,other.entry)&&same(q,other.tiles[0]))
+        return outOfOrder(r,cue,'Нарушен порядок препятствий. '+cue);
+      return blocked(r,cue);
+    }
+    if(ob.type==='W')return fault(r,'Вход в слалом',true);
+    if(reverse)return outOfOrder(r,'С другой стороны','Обратное прохождение №'+ob.num);
+    if(ob.type==='T'||ob.type==='L')return fault(r,'Боковой заход',true);
+    return blocked(r,'Заход со стороны номера');
   }else{
     const dest=landing(r,q,dir);
     if(dest!==q){
@@ -2475,11 +2554,16 @@ function move(r,dir){
       burst(r,via,'#87e5ff');burst(r,q,'#54e6ed');
     }
   }
-  const perfect=off<=.082;
+  const stepPart=r.part;
+  if(finish){
+    r.idx++;r.part=0;count(r,ob.type);
+    if(ob.gate)count(r,'gates');
+  }
+  const perfect=!mistake&&off<=.082;
   if(beat>r.prev+1&&beat!==r.pivot+2&&!delay)r.combo=0;
   r.prev=beat;r.combo++;r.steps++;
   r.best=Math.max(r.best,r.combo);if(perfect)r.perfect++;
-  r.anim={from:r.pos,to:q,via,t:r.beat,style,ob:finish||r.part?ob:null};
+  r.anim={from:r.pos,to:q,via,t:r.beat,style,part:stepPart,ob:finish||r.part?ob:null};
   r.trail.push({p:r.pos,t:r.beat});r.pos=q;
   const got=r.loot.findIndex(p=>same(p,q)),lit=r.lamps.findIndex(p=>same(p,q));
   const boost=1+Math.min(3,Math.floor(r.combo/5));
@@ -2489,7 +2573,9 @@ function move(r,dir){
   if(lit>=0){
     r.lamps.splice(lit,1);count(r,'lights');r.score+=250;burst(r,q,'#ff93ab');message(r,'Фонари '+(2-r.lamps.length)+'/2','#ffb7c3');sound(r,'star');
   }
-  if(finish){
+  if(mistake){
+    fault(r,mistake,false);
+  }else if(finish){
     const reward=boost*250+(perfect?80:0);r.score+=reward;r.lastReward=r.beat;
     burst(r,q,'#ffdb62');message(r,names[ob.type]+'  +'+reward,'#86ffda');
     sound(r,style==='jump'?'jump':'combo');
@@ -2514,7 +2600,7 @@ function advance(r){
     if(b===0)sound(r,'go');
     if(b===r.pivot+1)sound(r,'tick');
   }
-  if(!r.win&&!r.practice&&r.beat>=r.limit)r.fail=r.level.chase?'Тень оказалась быстрее':'Время вышло';
+  if(!r.win&&!r.fail&&!r.practice&&r.beat>=r.limit)r.fail=r.level.chase?'Тень оказалась быстрее':'Время вышло';
   if(r.fail)r.doneAt??=r.beat;
   if(r.particles.length)r.particles=r.particles.filter(p=>r.beat-p.t<1);
   if(r.trail.length)r.trail=r.trail.filter(p=>r.beat-p.t<3);
@@ -2532,39 +2618,39 @@ function tally(r){
 const arenaPlans=[
   // Лес
   "17 J27R J57R T76U J73L 44|07 00 40 05 22 61|47 76 54|58 65",
-  "80 J71L O41L J13D T35R O67L 27|10 06 83 02 48 30 87 18 04|51 05 38|11 77",
-  "04 J14U L12R J43D J46R O77U J74U L72L 31|01 06 58 60 08 64 20 40 82 27|42 57 61|54 50",
+  "80 J71L O41L J13D T35R H67L 27|10 06 83 02 48 30 87 18 04|51 05 38|11 77",
+  "04 J14U L12R J43D J46R O77U J74U B72L 31|01 06 58 60 08 64 20 40 82 27|42 57 61|54 50",
   "77 J67L T37U O33L J13U T21R L51D 55|38 05 80 10 82 02 08 84 17 26 50|47 22 74|24 62",
   "05 J15R O36R J66U T63L J32U 11|06 50 00 02 80 68 87 38 84 18 13 71|36 62 41|55 10",
   "18 T17U J14R O45R L74U J71L 31|48 40 86 68 04 00 06 60 02 36 20 81 33|14 54 11|43 30",
-  "10 J11D T14R L54D J57L O16U T33R O61L 11|20 87 60 07 81 84 03 00|54 25 50|67 71",
+  "10 J11D T14R L54D J57L O16U T33R H61L 11|20 87 60 07 81 84 03 00|54 25 50|67 71",
   "70 T71D J74L A53L J13D O16R J56R 88|06 01 38 68 08 30 50 80 17|54 05 67|24 78",
-  "84 O74U J72L T42D J46L L16U O13U 21|30 03 05 10 58 81 60 18 07 75|72 27 00|41 24",
+  "84 O74U J72L T42D J46L L16U H13U 21|30 03 05 10 58 81 60 18 07 75|72 27 00|41 24",
   "81 J71L O41L J12D L15R T46R J76U 74|78 40 18 60 03 84 48 00 54 05 16|51 04 87|11 47",
   "04 J04U T12R O52D L56L J26D J48R 78|50 83 07 85 10 88 34 81 74 76 30 25|52 37 08|62 18",
-  "11 O12D J24R T54U J61R J82D T75L O47L 06|03 18 10 01 88 50 30 70 67 07 32 74 43|46 86 38|41 28",
+  "11 O12D J24R T54U J61R J82D T75L H47L 06|03 18 10 01 88 50 30 70 67 07 32 74 43|46 86 38|41 28",
   // Каньон
   "06 J16R A46R T74U J71L O41D L34L 14|60 07 80 58 20 88 04 28|36 81 23|86 54",
   "87 O76U J74L D44L J12U L31R T51D 65|48 82 07 84 05 50 01 33 16|55 13 42|43 21",
-  "14 J13U J21R L41R O72D J75D J66L L36U 33|50 28 00 08 70 30 02 58 04 82|21 85 25|60 26",
+  "14 J13U J21R L41R O72D J75D J66L B36U 33|50 28 00 08 70 30 02 58 04 82|21 85 25|60 26",
   "30 A31D J54R T75D J68L O37L A06U 23|83 18 60 02 25 10 81 07 88 55 51|54 38 01|73 26",
   "88 J87L O56U S53L J23D T16R J47R 74|81 86 20 83 03 70 40 06 17 48 51 08|65 05 62|45 76",
   "08 T07U J04R L23U D31R O73D J76L 46|78 01 20 80 40 60 48 53 27 64 44 83 13|04 81 54|34 86",
   "50 S52D O55L A34U T21D J15D D17R J67R 86|07 30 70 10 48 02 72 14|55 26 78|43 58",
   "37 A37R O66U J64U T62L S33D L26L 06|08 81 00 04 86 12 28 21 50|66 22 15|53 25",
   "82 J72D D75L J36L T16U O12U A21R 71|38 30 01 18 88 77 34 25 70 58|75 22 53|44 50",
-  "21 L21R J52D O55R J77L T48L J16U O34U 32|02 07 87 10 40 85 70 73 23 35 47|52 68 03|66 13",
+  "21 L21R J52D O55R J77L T48L J16U H34U 32|02 07 87 10 40 85 70 73 23 35 47|52 68 03|66 13",
   "18 S18U T14R J43R O62U A51L J12D 25|87 81 40 84 05 03 58 01 07 78 76 20|44 52 10|74 11",
   "64 D64U J50L J22D S14D T17R O55U L42L 01|87 85 05 00 03 83 48 68 57 70 18 07 36|31 56 71|13 41",
   // Рифы
   "13 T13R O43D J35L A04U L31R J61D 75|20 84 88 28 05 58 60 00|35 22 82|11 30",
   "32 W32D O27R T57U J53R L72L T41L 11|86 88 08 02 04 80 28 10 66|27 74 30|40 07",
-  "70 O71D J73L L43L J14D J16R O56R J75U 43|03 40 07 88 10 18 80 51 57 45|53 85 41|83 42",
+  "70 O71D J73L L43L J14D J16R H56R J75U 43|03 40 07 88 10 18 80 51 57 45|53 85 41|83 42",
   "00 J01R T32D S35D J58U A55R O82L 41|03 07 70 05 87 28 14 40 42 78 20|51 45 64|31 63",
   "84 T74L J44U W31D O27L J07U 03|87 00 70 82 78 20 48 35 50 76 13 63|44 36 12|10 85",
   "17 W17U A23R T52R J83D O76L J37L 08|00 80 20 78 02 07 40 04 31 35 60 74 13|52 77 45|55 38",
   "02 J12R D43R A75L W45L T04D J07R O26R 66|50 81 30 01 87 48 10 03|43 47 77|82 76",
-  "71 O61L J31D T33L J04D S16R O56U 54|30 85 02 83 50 18 07 48 70|41 14 65|20 66",
+  "71 O61L J31D T33L J04D S16R H56U 54|30 85 02 83 50 18 07 48 70|41 14 65|20 66",
   "60 W61D J46R A76U O73U T51L L22D 14|02 38 58 20 06 81 88 50 27 70|55 83 33|65 36",
   "48 J47R S76U L73L O41L D12D J26R 56|80 38 04 00 60 43 55 40 85 72 88|66 42 35|51 54",
   "80 T81L J51L W21D O16R T46R J75U 73|50 58 83 18 01 05 07 03 44 20 78 70|51 06 64|10 65",
@@ -2572,7 +2658,7 @@ const arenaPlans=[
   // Фонари
   "41 J51R T72D L76L S46L O15U W12R 63|02 20 48 18 05 78 70 35|71 45 83|65 01",
   "87 T76U J63L O32L J12D A15R J56R 85|60 30 88 01 46 04 08 71 38|73 24 78|44 57",
-  "03 J03U J21R O51R L73D J76L L46L O25U J42R 62|10 70 06 40 88 58 38 27 08 04|32 57 44|81 12",
+  "03 J03U J21R O51R L73D J76L B46L H25U J42R 62|10 70 06 40 88 58 38 27 08 04|32 57 44|81 12",
   "70 D71D W66L T23U J30R L41D J34R 64|28 48 02 84 00 78 62 06 14 32 80|76 10 04|26 13",
   "48 J38L A16U T23R J53R S74D O57L 27|82 78 70 20 87 03 56 00 41 50 32 08|18 72 55|06 68",
   "80 W72L J32D J35L D16R O66U T83U 50|88 30 08 86 38 01 57 04 68 74 23 21 06|31 76 43|24 70",
@@ -2585,7 +2671,7 @@ const arenaPlans=[
   // Снег
   "81 S71L J31D A34R O75D T67L J37L 05|03 10 85 80 06 25 63 60|31 73 13|16 74",
   "07 J17R W36U J42L T12D L16R D47R 84|01 06 60 81 83 64 20 40 88|36 05 66|86 00",
-  "11 J11R O41R J62D L65D J57L O37L L15U J34R 53|07 70 85 04 82 30 88 00 43 02|61 18 45|16 23",
+  "11 J11R O41R J62D L65D J57L H37L B15U J34R 53|07 70 85 04 82 30 88 00 43 02|61 18 45|16 23",
   "50 T51D A64U J71D O73D W76L D43L 01|60 78 81 58 40 06 67 28 15 08 17|64 36 14|02 88",
   "38 W38U S43R J73U L61L T31L O03D 06|86 08 00 50 25 20 77 81 22 13 57 68|43 30 17|02 88",
   "70 O61L D31D J35R A56L T27R J67U 74|84 86 02 10 05 30 22 63 07 80 58 82 16|41 25 76|71 60",
@@ -2598,14 +2684,14 @@ const arenaPlans=[
   // Небо
   "08 T08R S37R J76U W63L A23D O26R J56R 87|03 83 30 01 70 10 06 45|77 21 65|85 54",
   "20 L21R A51D J54L D43L T06R O46D J68R 84|28 82 71 35 01 73 08 56 15|14 11 66|24 42",
-  "87 J77U O74U L72L J41L J12D O15D L27R J55U J43L 03|82 08 00 70 36 11 04 67 61 30|52 28 34|01 63",
+  "87 J77U O74U L72L J41L J12D H15D B27R J55U J43L 03|82 08 00 70 36 11 04 67 61 30|52 28 34|01 63",
   "01 T01D W15R O56R J75U S73L L42U A30L 01|70 18 05 88 50 68 24 33 07 21 16|04 83 12|47 32",
   "00 A01D L04R J35D T37R J66R O84U W61L 12|18 73 05 88 10 60 43 64 32 07 27 68|34 74 42|85 21",
   "68 D67U O63U T51L J21L S02D A15R J56D 77|06 18 70 83 10 81 85 38 87 27 50 43 54|61 12 88|20 48",
   "08 J17R W46U O51R T71D A68L S35L J06D L16R 78|01 81 30 84 88 24 65 04|52 57 33|85 28",
   "33 O33L D14D J28R T57U W74U L61L J12R 44|20 50 02 86 00 05 35 08 37|28 30 36|11 42",
   "70 J71L W41D A26R T56R S85U O72L J50L J30L 21|05 28 87 60 48 80 57 02 00 07|41 81 13|01 24",
-  "80 J81D T73L S43U O30L J12D A15D L28R O57R 77|03 08 01 87 36 85 60 45 06 32 64|73 22 26|50 58",
+  "80 J81D T73L S43U O30L J12D A15D L28R H57R 77|03 08 01 87 36 85 60 45 06 32 64|73 22 26|50 58",
   "16 W16U J33U T41R J72D A74D O57L D46U L42R 63|30 18 87 10 07 54 80 60 66 78 38 01|03 11 48|17 35",
   "81 O71L A41L J12D W15R L56R S75U J72L T52D J47L 04|00 78 18 03 60 05 40 65 07 43 80 34 32|11 82 38|16 74"
 ];
@@ -2621,17 +2707,17 @@ const regions = [
     speeds:[88,94,104,96,102,112,104,108],
     start:'Я нёс на стадион шесть огоньков. Кто же знал, что у них есть крылья? Первый спрятался в старом дубе.',
     end:'Под корой кто-то тихонько стучал. Я отбила ритм лапой, и целая стая светлячков полетела за нами.',
-    intro:'Проведи Хлою и Эйву через лес. С золотой клетки шагни к снаряду в такт барабану.',
-    challenges:['Поймай ритм на первой прямой.','Шина берётся одним прыжком.','Связка прыжков без остановок.','Собери угощение у водопада.','Собаки сменяют друг друга.','Успей в портал до тени.','Взойди на горку и коснись жёлтого спуска.','Зажги первый огонь в дупле старого дуба.']
+    intro:'Веди Хлою и Эйву по номерам. Золотая клетка отмечает сторону захода.',
+    challenges:['Два барьера по прямой, затем туннель.','Прямой заход на шину. На финише стенка.','Связка со сдвоенным барьером.','Собери угощение у водопада.','Собаки сменяют друг друга.','Успей в портал до тени.','На горке не пропусти зону схода.','Зажги первый огонь в дупле старого дуба.']
   },
   {
     slug:'amber',name:'Янтарный каньон',theme:1,color:'#ff9b50',song:'За перевал',fire:'Уголёк',friend:1,
     places:['Шахтный спуск','Гул кузницы','Красный разгон','Перезвон кирок','Две вагонетки','Медная искра','Край кратера','Кубок кузнеца'],
     speeds:[98,102,112,106,110,120,112,116],
     start:'Пока вы бежали, я нашёл второй огонёк в кузнице. Слышите молот? На один удар ворота открываются, на другой закрываются.',
-    end:'Эйва пропустила удар. Я уже хотела её позвать, а тут качели опустились точно под лапы. Кузнец даже усы подкрутил.',
-    intro:'На отмеченных воротах дождись золотого сигнала. Пауза сохраняет серию.',
-    challenges:['Проверь золотой сигнал.','На буме дойди до конца доски.','Свяжи семь прыжков в одну серию.','Слушай молот, следи за золотом.','На качелях выжди один удар.','Опережай тень на узком мосту.','Пройди обе трассы с одним запасом сердец.','Верни огонь в кузницу каньона.']
+    end:'Эйва замерла на качелях. Я уже хотела её позвать, но она ждала, пока доска стукнет о землю. «Да!» И мы помчались дальше.',
+    intro:'У препятствия с огнями дождись золотого сигнала. Пауза сохраняет серию.',
+    challenges:['Проверь золотой сигнал.','На буме отработай зону на сходе.','Семь прыжковых препятствий подряд.','Слушай молот, следи за золотом.','На качелях дождись касания земли.','Опережай тень на узком мосту.','На двух трассах три сердца на двоих.','Верни огонь в кузницу каньона.']
   },
   {
     slug:'reef',name:'Лунные рифы',theme:2,color:'#54dfff',song:'Вдоль фонарей',fire:'Жемчужина',friend:2,
@@ -2640,7 +2726,7 @@ const regions = [
     start:'Маяк погас, и моя лодка ходит кругами. Две ракушки соединяют берега. Наступите на одну — и лапы уже сухие на другой стороне!',
     end:'С маяка я увидела два следа на песке. Они всё время расходились, но к финишу вернулись вместе.',
     intro:'Две синие ракушки переносят с берега на берег. Для перехода наступи на ракушку.',
-    challenges:['Проверь короткий путь через бухту.','В слаломе веди собаку между парами стоек.','Прыгай с гребня на гребень.','Отыщи все косточки у воды.','Переправь обеих собак через пролив.','Тень срезает путь у самого рифа.','Не забудь про паузу на качелях.','Зажги маяк для возвращения лодок.']
+    challenges:['Проверь короткий путь через бухту.','Вход в слалом. Первая стойка слева.','После туннеля выходи на стенку.','Отыщи все косточки у воды.','Переправь обеих собак через пролив.','Тень срезает путь у самого рифа.','На качелях выдержи один удар.','Зажги маяк для возвращения лодок.']
   },
 
   {
@@ -2650,7 +2736,7 @@ const regions = [
     start:'Я перевязал фонари лентой покрепче, а ветер унёс весь ряд. Зацепились за дорожки. Зажгите их лапой до финиша.',
     end:'Сверху город похож на нашу трассу. Вместо номеров — светлячки в бумажных шарах. Один мы взяли с собой в горы.',
     intro:'На арене два фонаря. Наступи на каждый, чтобы открыть портал после снарядов.',
-    challenges:['Зажги фонари у ворот.','Обойди каналы по мостам.','Ни одной лишней паузы.','Найди путь ко всем огням и косточкам.','Две партии одного марша.','Опереди тень и зажги оба фонаря.','Проведи обеих собак по освещённому двору.','Разбуди главный барабан города.']
+    challenges:['Веди от качелей к шине и в слалом.','Обойди каналы по мостам.','Со сдвоенного барьера на стенку.','Найди путь ко всем огням и косточкам.','Две партии одного марша.','Опереди тень и зажги оба фонаря.','Проведи обеих собак по освещённому двору.','Разбуди главный барабан города.']
   },
   {
     slug:'snow',name:'Снежный перевал',theme:5,color:'#aee6ff',song:'Тонкий лёд',fire:'Снежинка',friend:2,
@@ -2659,7 +2745,7 @@ const regions = [
     start:'Прошлой ночью озеро замёрзло. На ледяных плитах скользите ещё на клетку вперёд. А вот перед снарядом можно затормозить!',
     end:'На вершине мы нашли снежинку, которая не тает. Эйва чихнула, и из облака выплыла лестница до самых звёзд.',
     intro:'Снежинка скользит вперёд на одну свободную клетку. Перед стеной или снарядом она остановится.',
-    challenges:['Проверь, где кончается лёд.','Поймай поворот на скользкой дорожке.','Разгонись на прыжковой прямой.','Забери три косточки на катке.','Подстрахуй напарницу на спуске.','Тень знает, где ускориться.','Две трассы до вершины.','Доберись до хижины над облаками.']
+    challenges:['На старте выдержка на качелях.','Поймай поворот на скользкой дорожке.','Со стенки на сдвоенный барьер.','Забери три косточки на катке.','Подстрахуй напарницу на спуске.','Тень знает, где ускориться.','Две трассы до вершины.','Доберись до хижины над облаками.']
   },
   {
     slug:'sky',name:'Небесный замок',theme:3,color:'#cdacff',song:'Звёздный кубок',fire:'Полярная звезда',friend:1,
@@ -2668,7 +2754,7 @@ const regions = [
     start:'На стадионе уже собрались все друзья. Последний огонь зажжётся, когда обе собаки пересекут финиш. Вспомните всё, чему научились!',
     end:'Когда мы финишировали, стадион затих. А потом Микс уронил ложку. Коди стукнул лапой. И вот уже весь замок отбивает наш ритм.',
     intro:'Здесь снова встретятся знакомые правила. Посмотри на знак перед каждой площадкой.',
-    challenges:['Пройди под золотыми воротами.','Срежь угол через ракушку.','Свяжи девять снарядов в серию.','Зажги созвездие над башней.','С льда прямо к воротам.','Приди к финишу раньше небесной тени.','Последняя разминка перед кубком.','Три арены, две собаки, один кубок.']
+    challenges:['Дождись золотого сигнала на заходе.','Срежь угол через ракушку.','Свяжи девять снарядов в серию.','Зажги созвездие над башней.','Первая связка на льду, вторая с огнями.','Приди к финишу раньше небесной тени.','Последняя разминка перед кубком.','Три арены, две собаки, один кубок.']
   }
 ];
 
@@ -2677,8 +2763,8 @@ const formats=['Разминка','Техника','Джампинг','Поис�
 const friends=['Микс','Коди','Миса'];
 const runners=['Хлоя','Эйва'];
 const rules={
-  plain:['Аджилити','Шагай в такт и бери снаряды по порядку.'],
-  gate:['Золотые ворота','Перепрыгивай барьер с огнём на золотой сигнал. Пропуск удара не прерывает серию.'],
+  plain:['Аджилити','Веди собаку по номерам. Золотая клетка показывает сторону захода.'],
+  gate:['Золотые ворота','На препятствиях с огнями отправляй собаку на золотой сигнал. Можно пропустить удар.'],
   shell:['Ракушки','Встань на одну ракушку, чтобы переместиться на другую.'],
   lamp:['Фонари','Зажги оба фонаря касанием. Тогда после снарядов откроется портал.'],
   ice:['Скользкий лёд','На снежинке проскользнёшь вперёд на одну свободную клетку.']
@@ -2699,7 +2785,7 @@ function arena(id,leg=0,encore=false){
     return [x,y];
   });
   if(l.rule==='gate'){
-    const fences=l.obstacles.filter(o=>'JOL'.includes(o.type));
+    const fences=l.obstacles.filter(o=>jumps.includes(o.type));
     for(let j=0;j<fences.length;j+=ch===5?1:2)fences[j].gate=true;
     if(!fences.length)l.rule='plain';
   }
@@ -2751,10 +2837,10 @@ const prizes=[
   ['Чуткий слух','Собери серию из 7 шагов',7,'combo'],
   ['Сладкий след','Найди все косточки на трёх этапах',3,'treats'],
   ['Надёжные лапы','Пройди три этапа без штрафа',3,'clean'],
-  ['Медный звон','Перепрыгни 6 золотых ворот',6,'gates'],
+  ['Медный звон','Возьми 6 препятствий по сигналу',6,'gates'],
   ['Два хвоста','Доведи каждую собаку до двух финишей',2,'duo'],
   ['Письмо в бутылке','Воспользуйся ракушками 3 раза',3,'shells'],
-  ['Морская коса','Пройди 3 слалома',3,'W'],
+  ['Морская коса','Трижды пройди слалом',3,'W'],
   ['Обгон у маяка','Опереди тень на этапе 6',1,'shadow'],
   ['Ночной сторож','Зажги 12 фонарей',12,'lights'],
   ['Пробежка Эйвы','Доберись до 5 финишей с Эйвой',5,'eyva'],
@@ -2763,7 +2849,7 @@ const prizes=[
   ['Не спеши','Пройди качели трижды',3,'S'],
   ['Первый след','Доберись до 5 финишей с Хлоей',5,'chloe'],
   ['До звёзд','Собери серию из 16 шагов',16,'combo'],
-  ['Воздушный мост','Пройди 5 бумов или горок',5,'bridge'],
+  ['Воздушный мост','Пройди бум или горку 5 раз',5,'bridge'],
   ['Звёздный парад','Пройди все восемь этапов',8,'clears']
 ];
 function quest(p,index){
@@ -2845,7 +2931,6 @@ function earn(p,id,summary,encore=false){
   return {xp,coins,stars,before,after:rank(p).lvl,first:!old,record:points>(old?.points||0),
     unlocked:quests(p,ch).filter((q,i)=>q.ready&&!ready[i]),next:p.focus};
 }
-
 
 </script>
 <script>
@@ -2956,9 +3041,10 @@ function chevron(c,x,y,d,col,size=1) {
     line(c,a,b,a-sx*10*size,b-sy*8*size,col,3);
   }
 }
-function gate(c,x,y,d,k,active,t){
+function gate(c,x,y,d,k,active,t,height=15){
   const sign=d==='up'||d==='down'?1:-1;
   const color=active?'#ff4764':'#ba5794';
+  const sx=d==='up'||d==='right'?1:-1;
   if(k==='O'){
     box(c,x-3,y-14,7,17,ink);box(c,x-1,y-12,3,13,color);
     oval(c,x,y,8,3,ink);
@@ -2971,16 +3057,42 @@ function gate(c,x,y,d,k,active,t){
       box(c,x+i-2,y+j-21,5,5,Math.floor(a*2)%2?color:white);
     }
   } else if(k==='L') {
+    // Угловые стойки только обозначают границы прыжка.
+    for(const a of [-1,1])for(const b of [-1,1]){
+      const u=x+a*11+b*12,v=y+sign*(b*6-a*5.5);
+      oval(c,u,v,3,2,ink);box(c,u-2,v-20,4,21,ink);
+      box(c,u-1,v-19,2,19,white);box(c,u-1,v-17,2,5,color);
+    }
     for(let i=-1;i<=1;i++){
-      const a=x+i*7,b=y-sign*i*3.5;
+      const a=x+i*7,b=y-sign*i*3.5-2-i*sx;
       line(c,a-10,b-sign*5,a+10,b+sign*5,ink,6);
       line(c,a-10,b-sign*5-1,a+10,b+sign*5-1,i?color:white,4);
     }
+  } else if(k==='H'){
+    for(let i=-17;i<=17;i++){
+      const g=y+sign*i*.5;
+      box(c,x+i,g-17,1,19,ink);
+      for(let j=0;j<3;j++)
+        box(c,x+i,g-5-j*5,1,4,(i+20+j*5)%10===0?'#90365f':j===1?white:color);
+      box(c,x+i,g-19,1,4,(i+18)%12>1?'#ffe6b3':ink);
+    }
+    for(const a of [-1,1]){
+      const u=x+a*19,v=y+sign*a*9.5;
+      block(c,u,v,7,25,white,color,'#6b285c');
+      block(c,u,v-23,8,4,gold,'#fff4b8','#ac5749');
+    }
+  } else if(k==='B'){
+    for(const a of [sign,-sign])gate(c,x+a*7,y-sign*a*3.5,d,'J',active,t,a===sx?17:11);
   } else {
-    line(c,x-15,y-15-sign*7,x+15,y-15+sign*7,ink,6);
-    for(let i=-15;i<15;i++)box(c,x+i,y-17+sign*i*.5,2,4,Math.floor(i/6)%2?color:white);
+    line(c,x-15,y-height-sign*7,x+15,y-height+sign*7,ink,6);
+    for(let i=-15;i<15;i++)box(c,x+i,y-height-2+sign*i*.5,2,4,Math.floor(i/6)%2?color:white);
     for(const a of [-1,1]){
       const u=x+15*a,v=y+sign*7*a;
+      for(let j=0;j<7;j++){
+        const h=22-2*j;
+        box(c,u+j*a,v+j*a*sign*.5-h,2,h,ink);
+        box(c,u+j*a,v+j*a*sign*.5-h+2,1,h-5,j%3?color:'#ffb9b4');
+      }
       block(c,u,v,7,3,white,color,ink);
       box(c,u-4,v-27,8,26,ink);box(c,u-2,v-26,4,25,color);
       for(let j=0;j<3;j++)box(c,u-2,v-25+9*j,4,3,white);
@@ -2988,10 +3100,35 @@ function gate(c,x,y,d,k,active,t){
     }
   }
 }
+// Ось слалома проходит между рядами клеток. Положительное смещение
+// идёт вправо относительно движения собаки независимо от поворота поля.
+function slalomXY(o,d,side){
+  return project(shift(shift(o.entry,o.dir,d),rotate(o.dir,1),side));
+}
+function weavePoint(o,s){
+  const edge=.75;
+  if(s<edge)return slalomXY(o,s*.625/edge,s*.77/edge);
+  if(s>7-edge)return slalomXY(o,4-(7-s)*.625/edge,1-(7-s)*.77/edge);
+  return slalomXY(o,.25+s*.5,.5+.27*Math.cos((s-edge)*2*Math.PI));
+}
+function slalom(c,o,r,active){
+  const [a,b]=slalomXY(o,.5,.5),[x,y]=slalomXY(o,3.5,.5);
+  line(c,a,b,x,y,ink,5);line(c,a,b,x,y,'#9faadf',2);
+  for(let j=0;j<12;j++){
+    const i=b<y?j:11-j;
+    const [u,v]=slalomXY(o,.625+.25*i,.5);
+    const lit=active&&i<2*r.part;
+    const stripe=lit?'#44f5bc':i===0&&active?gold:i%2?'#f55472':'#679bff';
+    oval(c,u,v,4,2,ink);oval(c,u,v-1,3,1,stripe);
+    box(c,u-2,v-24,5,24,ink);box(c,u-1,v-23,3,23,white);
+    for(let h=0;h<3;h++)box(c,u-1,v-23+h*8,3,4,stripe);
+    if(!i&&active)spark(c,u,v-26,3,gold);
+  }
+}
 function apparatus(c,o,r,t){
   const k=o.type,active=o.num===r.idx+1;
   const [x,y]=project(o.tiles[0]);
-  if('JOL'.includes(k))gate(c,x,y,o.dir,k,active,t);
+  if(jumps.includes(k))gate(c,x,y,o.dir,k,active,t);
   else if(k==='T'){
     const ends=o.tiles.map(project).sort((a,b)=>a[1]-b[1]);
     const [a,b]=ends[0],sign=Math.sign(ends[1][0]-a);
@@ -3004,13 +3141,7 @@ function apparatus(c,o,r,t){
     oval(c,u,v,16,16,ink);oval(c,u,v,15,15,gold);oval(c,u,v,12,13,'#b24953');
     oval(c,u+sign,v+1,11,12,'#211235');oval(c,u+sign*2,v+3,9,10,'#100b22');
   } else if(k==='W'){
-    o.tiles.map(project).sort((a,b)=>a[1]-b[1]).forEach(([a,b],i)=>{
-      for(const s of [-1,1]){
-        const u=a+s*10;
-        oval(c,u,b,4,2,ink);box(c,u-2,b-21,5,21,ink);box(c,u-1,b-20,3,20,white);
-        for(let j=0;j<3;j++)box(c,u-1,b-20+j*7,3,4,i%2?'#ed4569':'#3768ff');
-      }
-    });
+    slalom(c,o,r,active);
   }else{
     const [a,b]=project(o.tiles.at(-1)),sx=Math.sign(a-x),sy=Math.sign(b-y),len=Math.abs(a-x)+36;
     const pivot=tilt(o,r);
@@ -3018,38 +3149,47 @@ function apparatus(c,o,r,t){
     for(let j=0;j<=len;j++){
       const i=sy>0?j:len-j,u=x+(i-18)*sx,v=y+(i-18)*.5*sy;
       const h=rise(k,i/len,pivot);
-      const contact=i<14||len-i<14;
+      const contact=i<16||len-i<16;
+      const width=k==='A'?16:9;
       if(j%24===12)box(c,u-2,v-h,5,h,ink);
-      line(c,u-10,v-h+5*sx*sy,u+10,v-h-5*sx*sy,ink,5);
-      line(c,u-9,v-h+4.5*sx*sy-2,u+9,v-h-4.5*sx*sy-2,contact?'#ffb032':'#2864c9',3);
-      if(i%9===0)line(c,u-9,v-h+4.5*sx*sy-3,u+9,v-h-4.5*sx*sy-3,contact?'#fff397':'#9acfff',2);
+      const v1=v-h+width*.5*sx*sy,v2=v-h-width*.5*sx*sy;
+      line(c,u-width,v1,u+width,v2,ink,5);
+      line(c,u-width,v1-2,u+width,v2-2,contact?'#ffb032':'#2864c9',3);
+      if(k!=='S'&&i%9===0)line(c,u-width,v1-3,u+width,v2-3,contact?'#fff397':'#9acfff',2);
     }
   }
 }
-function tilt(o,r){return o.num<=r.idx?1:o.num===r.idx+1&&r.part===2?clamp(r.beat-r.pivot-.3):0}
-function rise(k,f,p){return k==='S'?11+11*(1-2*f)*(1-2*p):k==='D'?19*Math.min(1,f*4,(1-f)*4):29*(1-Math.abs(f*2-1))}
+function tilt(o,r){return o.num<=r.idx?1:o.num===r.idx+1&&r.part===2?clamp(r.beat-r.pivot-.33):0}
+function rise(k,f,p){return k==='S'?11+11*(2*f-1)*(1-2*p):k==='D'?19*Math.min(1,f*4,(1-f)*4):29*(1-Math.abs(f*2-1))}
 function dogHeight(r,o,p) {
   if(!o||!'ADS'.includes(o.type))return 0;
   const i=o.tiles.findIndex(a=>same(a,p));
   if(i<0)return 0;
   return 3+rise(o.type,(18+i*32)/(36+(o.tiles.length-1)*32),tilt(o,r));
 }
+function athleteXY(r){
+  const o=r.level.obstacles[r.idx];
+  return o?.type==='W'&&r.part?weavePoint(o,r.part):project(r.pos);
+}
 function avatar(c,r,who,b,calm) {
-  const m=r.anim,u=m?clamp((b-m.t)/.68):1;
+  const m=r.anim,weaving=m?.style==='weave',u=m?clamp((b-m.t)/(weaving?.97:.68)):1;
   const [x,y]=project(r.pos),[a,d]=m?project(m.from):[x,y];
   const jump=m?.style==='jump',tunnel=m?.style==='tunnel',f=u*u*(3-2*u);
   let px=a+(x-a)*f,py=d+(y-d)*f;
-  if(m?.style==='shell'&&u<.8){
+  if(weaving){
+    [px,py]=weavePoint(m.ob,m.part-1+u);
+  }else if(m?.style==='shell'&&u<.8){
     const [vx,vy]=project(m.via);
     if(u>.35){spark(c,vx,vy-6,6,'#68eaff');spark(c,x,y-12,6,'#a6ffff');return}
     px=a+(vx-a)*u/.35;py=d+(vy-d)*u/.35;
   }else if(m?.style==='shell'){px=x;py=y}
-  const h=m?dogHeight(r,m.ob,m.from)*(1-f)+dogHeight(r,m.ob,m.to)*f:0;
-  const lift=jump?35:4;
+  let h=m?dogHeight(r,m.ob,m.from)*(1-f)+dogHeight(r,m.ob,m.to)*f:0;
+  if(m?.ob?.type==='A'&&m.style==='run'&&m.part===2)h=3+rise('A',(18+32*f)/68,0);
+  const lift=jump?(m.ob.type==='L'?17:m.ob.type==='O'?10:29):m?.style==='dismount'?13:weaving?1:3;
   if(tunnel&&u>.14&&u<.89){spark(c,px,py-33,5,gold);return}
   oval(c,px,py-h+2,17,6,'#0b0b246b');
   const pose=u<1?(jump?'jump':tunnel?'crouch':'run'):r.win?'celebrate':'idle';
-  drawIsoDog(c,who,px,py+6-h-lift*4*u*(1-u)-(calm?0:2*(1-frac(b))**4),pose,u<1?u:frac(b*.5),r.dir,r.portrait?1.16:1);
+  drawIsoDog(c,who,px,py+6-h-lift*4*u*(1-u)-(calm?0:2*(1-frac(b))**4),pose,u<1?u:frac(b*.5),weaving?m.ob.dir:r.dir,r.portrait?1.16:1);
 }
 function portal(c,x,y,on,t){
   for(let i=0;i<5;i++) {
@@ -3150,11 +3290,11 @@ function showRace(c,h,r,who,t,calm,guide=true){
     apparatus(c,o,r,t);c.globalAlpha=1;
   }
   for(const p of r.loot)treat(c,...project(p),t);
-  const [xx,yy]=project(r.pos),used=[];
+  const [xx,yy]=athleteXY(r),used=[];
   for(const o of l.obstacles){
     if(o.num<=r.idx)continue;
     const [x,y]=project(o.tiles[0]),active=o.num===r.idx+1;
-    const z=o.type==='O'?46:o.type==='T'?51:36,large=r.portrait;
+    const z=o.type==='O'?46:o.type==='T'?51:o.type==='H'||o.type==='W'?42:36,large=r.portrait;
     const low=large?14:42;
     let nx=x,ny=Math.max(low,y-z)-(active&&!calm?Math.round(Math.sin(b*3.14)*2):0);
     const crowded=(x,y)=>used.some(p=>Math.abs(x-p[0])<24&&Math.abs(y-p[1])<22)||
@@ -3178,7 +3318,7 @@ function showRace(c,h,r,who,t,calm,guide=true){
   shadowDog(c,r,b);
   avatar(c,r,who,b,calm);
   if(dir&&guide&&!r.win&&!hold){
-    const [a,d]=project(shift(r.pos,dir)),v=1+pulse*.19;
+    const [dx,dy]=vectors[dir],a=xx+(dx-dy)*32,d=yy+(dx+dy)*16,v=1+pulse*.19;
     chevron(c,xx*.15+a*.85,yy*.15+d*.85,dir,ink,1.48*v);
     chevron(c,xx*.15+a*.85,yy*.15+d*.85-1,dir,gold,1.18*v);
   }
@@ -3189,12 +3329,12 @@ function showRace(c,h,r,who,t,calm,guide=true){
   if(r.flash&&b-r.flash.at<.92){
     const u=b-r.flash.at;
     h.globalAlpha=clamp((.92-u)*4);
-    label(h,r.flash.text,clamp(xx,95,545),Math.max(r.portrait?16:44,yy-68-u*14),r.portrait?18:12,r.flash.color,'center',false,4);
+    const size=r.portrait?18:12,margin=Math.max(95,Math.min(230,r.flash.text.length*size*.32+8));
+    label(h,r.flash.text,clamp(xx,margin,640-margin),Math.max(r.portrait?16:44,yy-68-u*14),size,r.flash.color,'center',false,4);
     h.globalAlpha=1;
   }
   return {dir,hold,pulse};
 }
-
 
 </script>
 <script>
@@ -3392,25 +3532,69 @@ function mapScreen(){
   renderMini('mini',arena(focus,savedLeg()?.reports.length||0,encore));
 
 }
-function renderMini(id,l){
+function renderMini(id,l,spot=-1){
   const cv=$(id);if(!cv)return;
   const a=document.createElement('canvas'),b=document.createElement('canvas');
   a.width=640;a.height=360;b.width=1280;b.height=720;
   const ac=a.getContext('2d'),bc=b.getContext('2d'),cr=course(l,true),to=cv.getContext('2d');
+  if(spot>=0){
+    cr.idx=spot;cr.pos=spot?l.obstacles[spot-1].exit:l.start;
+    cr.dir=toDir(cr.pos,hint(cr)[0]||cr.pos)||l.obstacles[spot].dir;
+  }
   bc.scale(2,2);cr.beat=0;cr.portrait=true;
-  showRace(ac,bc,cr,who,0,true,false);
+  showRace(ac,bc,cr,who,0,true,spot>=0);
   to.imageSmoothingEnabled=false;
   to.drawImage(a,0,0,cv.width,cv.height);to.drawImage(b,0,0,cv.width,cv.height);
 }
-function planScreen(leg=0){
+function reviewLine(l,spot){
+  const o=l.obstacles[spot],next=l.obstacles[spot+1];
+  let turn='';
+  if(next){
+    const after=course(l,true);
+    after.pos=o.exit;after.idx=spot+1;
+    const q=hint(after)[0],d=q&&toDir(o.exit,q);
+    if(d===rotate(o.dir,1))turn='направо';
+    if(d===rotate(o.dir,-1))turn='налево';
+    if(d===o.dir)turn='прямо';
+  }
+  const exitHint=turn?'После приземления '+(turn==='прямо'?'продолжай прямо':'поверни '+turn)+'.':'Дай команду до отталкивания.';
+  const line={
+    J:'«Бар!» '+exitHint,
+    H:'Покажи прямой заход между боковыми стойками. Оставь место для приземления.',
+    B:'Один прыжок через оба барьера. Заходи по прямой.',
+    L:'Заход по прямой. Прыжок через все секции между угловыми стойками.',
+    O:'Выровняй траекторию заранее. Прыжок через центр шины.',
+    T:turn&&turn!=='прямо'?'«Низ!» Ещё до входа покажи поворот '+turn+' на выходе из туннеля.':'«Низ!» Отправь собаку в туннель со стороны номера.',
+    A:'«Гора!» Через конёк на сходный трап. Не пропусти жёлтую зону.',
+    D:turn==='прямо'?'Беговой бум. Через зону и «Гоу-гоу!» по прямой к №'+next.num+'.':'Беговой бум. Сохрани темп до конца сходного трапа, попади в зону.',
+    S:'Обе зоны обязательны. За осью выдержи удар. Доска на земле — «Да!»',
+    W:'«Трр!» Первая стойка слева от собаки. Дай ей доработать слалом до конца.'
+  };
+  return line[o.type]+(o.gate?' Жди золотого сигнала.':'');
+}
+function planScreen(leg=0,spot=0){
   plannedLeg=leg;
-  const list=context==='map'?festival(focus,encore):[levels[selected]],l=list[leg],rule=rules[l.rule||'plain'];
+  const list=context==='map'?festival(focus,encore):[levels[selected]],l=list[leg],length=l.obstacles.length;
+  plannedSpot=(spot+length)%length;
+  const o=l.obstacles[plannedSpot];
   modal('preview',`<div class="planhead">${ib('back','back','Назад')}<h2>${l.name}</h2>${btn('guide',icon('book'),'icon','Снаряды')}</div>
-    <canvas id="big" width="1280" height="720"></canvas>
-    <div class="chartLegend">${l.obstacles.map(o=>'<span>'+o.num+' '+names[o.type]+'</span>').join('')}</div>
-    <p><b>${rule[0]}.</b> ${rule[1]}</p>
+    <canvas id="big" aria-label="Схема трассы. Нажмите на препятствие для разбора" width="1280" height="720"></canvas>
+    <div class="readLine">${ib('prevJump','back','Предыдущее препятствие')}
+      <div><small>РАЗБОР ТРАССЫ · ${o.num} / ${length}</small><h3>${names[o.type]}</h3></div>
+      ${ib('nextJump','back','Следующее препятствие',180)}</div>
+    <p>${reviewLine(l,plannedSpot)}</p>
     ${row(list.length>1?list.map((o,i)=>btn('leg'+i,'Арена '+(i+1),i===leg?'cyan':'')).join(''):btn('back','Понятно','gold'))}`,'plan');
-  renderMini('big',l);
+  renderMini('big',l,plannedSpot);
+  $('big').addEventListener('click',e=>{
+    const rect=e.currentTarget.getBoundingClientRect(),scale=Math.min(rect.width/640,rect.height/360);
+    const x=(e.clientX-rect.left-rect.width/2)/scale+320,y=(e.clientY-rect.top-rect.height/2)/scale+180;
+    let near=42,index=-1;
+    for(const ob of l.obstacles)for(const cell of ob.tiles){
+      const [a,b]=project(cell),d=Math.hypot(x-a,y-b+14);
+      if(d<near){near=d;index=ob.num-1}
+    }
+    if(index>=0)planScreen(leg,index);
+  });
 }
 function atlas(){
   display('regions',header('Кубок шести огней','map',icon('star')+allStars(progress)+' / 144')+
@@ -3509,6 +3693,8 @@ function arcade(){
     <div class="arcFooter">${btn('relay',icon('flag')+'Бесконечная эстафета','cyan')}
     ${btn('travel',icon('cup')+'Путешествие')}</div>`,['forest','amber','reef','sky'][l.theme]);
   renderMini('mini',l);store();
+  const list=menu.querySelector('.arcadeBody .list'),current=list.querySelector('.active');
+  if(current)list.scrollTop=Math.max(0,current.offsetTop-list.offsetTop-(list.clientHeight-current.offsetHeight)/2);
 }
 function showRelay(){
   modal('relay',`<h1>Эстафета</h1><p>Хлоя и Эйва сменяют друг друга после каждой арены. Три сердца на всю дистанцию. После восьмой арены трассы поворачиваются, а музыка ускоряется.</p>
@@ -3518,13 +3704,19 @@ function showRelay(){
 
 
 const lessons=[
-  ['Шаг в такт','note','Когда светящиеся ромбы сходятся к лапке, нажми одну стрелку. Пропускать удары можно. Подсвеченная стрелка показывает короткий путь.'],
-  ['Снаряды по порядку','flag','С золотой клетки шагни по стрелке к номеру 1. Для барьера, шины, прыжка в длину и тоннеля нужен один шаг. Затем ищи следующий номер.'],
-  ['Доски и слалом','paw','На горке и буме шагай до жёлтой зоны спуска. На качелях подожди один удар у дальнего конца. В слаломе чередуй стороны, следуя зигзагу.'],
-  ['Звёзды и штрафы','star','Дойди до портала за первую звезду. Ещё две получишь за чистый финиш и все косточки. Неверный вход стоит 5 штрафных очков и сердца. Три отказа завершают забег.'],
+  ['Шаг в такт','note','Ты проводник. Направляй собаку стрелками. Когда ромбы сходятся у лапки, нажми одну стрелку. Удары можно пропускать.'],
+  ['Разбор трассы','flag','Перед стартом нажми на схему. Листай препятствия стрелками или выбирай касанием. Золотая клетка показывает сторону захода.'],
+  ['Команды Хлои','paw','«Бар!» — барьер, «Низ!» — туннель, «Трр!» — слалом. Так Хлоя училась на тренировках. У каждой пары свои команды. Для управления достаточно стрелок.'],
+  ['Прыжковые','flag','Для барьера, стенки, шины и прыжка в длину достаточно одного нажатия. На шину, в длину и на сдвоенный барьер заходи по прямой.'],
+  ['Бум и горка','paw','«Гора!» — так в дневнике Хлои звучит команда на горку. Проведи собаку по сходному трапу. Хотя бы часть одной лапы должна коснуться жёлтой зоны.'],
+  ['Качели','timer','На качелях важны входная и сходная зоны. Проведи собаку за ось качелей. Пропусти один удар, пока доска опускается. Когда коснётся земли, дай команду «Да!».'],
+  ['Слалом','flag','При входе первая стойка слева от собаки, вторая справа. Проведи собаку через все 12 стоек. Ошибку исправь сразу. За неверный вход судья засчитает отказ.'],
+  ['Судейство','check','Ошибка и отказ приносят по 5 штрафных баллов. Отказ нужно исправить. Три отказа означают снятие. За пропуск зоны начисляется штраф, забег продолжается.'],
+  ['Режим «На бис»','cup','В обычном забеге игра блокирует неверный выбор препятствия. На бис за нарушение порядка или обратное прохождение пара снимается с трассы.'],
+  ['Три звезды','star','После последнего препятствия беги к порталу. Звёзды дают за финиш, чистое прохождение и сбор всех косточек. В эстафете сердца общие для обеих собак.'],
   ['Призы команды','cup','Этапы приносят опыт и монеты. Забирай награды в заданиях. За 16 звёзд в регионе откроется сундук. В команде меняй платки и световой след.']
 ];
-let lesson=0,plannedLeg=0;
+let lesson=0,plannedLeg=0,plannedSpot=0;
 function controls(){
   const thin=host.port||document.body.classList.contains('touch');
   return `<div class="demoKeys">${[3,0,2,1].map(i=>'<span>'+icon('arrow',45+90*i)+(thin?'':keys[i])+'</span>').join('')}</div>`;
@@ -3535,14 +3727,14 @@ function help(){
     ${lesson===0?controls():''}<p>${body}</p>
     ${lesson===0?'<p class="minor">Можно нажать соседнюю плитку или использовать WASD и стрелки на клавиатуре.</p>':''}
     <div class="pips">${lessons.map((_,j)=>'<i class="'+(j===lesson?'on':'')+'"></i>').join('')}</div>
-    ${row(btn('back','Закрыть')+(lesson?ib('lessonBack','back','Назад'):'')+btn('lessonNext',lesson===4?'Готово':'Дальше','gold'))}`,'guideSheet');
+    ${row(btn('back','Закрыть')+(lesson?ib('lessonBack','back','Назад'):'')+btn('lessonNext',lesson===lessons.length-1?'Готово':'Дальше','gold'))}`,'guideSheet');
 }
 function brief(first=false){
   const l=nextRun();
   const key=first?'intro':l.chase?'chase':l.rule||'plain';
   const [title,instruction]=first?['Шаг в такт',lessons[0][2]]:l.chase?['Обгони тень','За полупрозрачной собакой можно следить на поле. Попади в портал раньше неё. '+(l.rule==='plain'?'':rules[l.rule][1])]:rules[key];
   modal('intro',`<div class="subhead">${face(first?3:regions[chapter].friend)}<h2>${title}</h2></div>
-    ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Заходи с золотой плитки. Барьер и тоннель проходятся за один шаг. После всех номеров беги в портал.':l.name+' · '+l.bpm+' BPM'}</p>
+    ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Веди собаку по номерам. С золотой клетки нажми стрелку в сторону препятствия. «Бар!» — на барьер, «Низ!» — в туннель.':l.name+' · '+l.bpm+' BPM'}</p>
     ${row(btn('leave','Назад')+btn('run',icon('play')+'Побежали!','gold'))}`,'guideSheet');
 }
 let calibration;
@@ -3598,7 +3790,7 @@ function options(){
 }
 function about(){
   modal('about',`<h1>Лапки в такт</h1><p>Пиксельное путешествие Хлои и Эйвы, двух аусси из «Дневника Хлои». Музыка звучит в реальном времени. Для точной игры попробуй проводные наушники.</p>
-    <p>Из аджилити мы взяли порядок снарядов, контактные зоны и отказы. Правила упрощены для игры. Ритм, косточки и волшебные плитки придуманы для кубка.</p>
+    <p>За основу взяли правила аджилити РКФ и тренировки из «Дневника Хлои». Короткие связки, ритм, сердца и портал придуманы для игры.</p>
     <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
     ${btn('settings','К настройкам','gold')}`,'aboutSheet');
 }
@@ -3678,14 +3870,18 @@ function raceTick(){
   }
   text(m.score,String(Math.max(0,(r.cupScore||0)+r.score-r.penalty*20)).padStart(6,'0'));
   text(m.bones,(3-r.loot.length)+'/3');
-  text(m.tally,ob?'№ '+ob.num+' из '+l.obstacles.length:'Снаряды пройдены');
+  text(m.tally,ob?'№ '+ob.num+' из '+l.obstacles.length:'Связка пройдена');
   text(m.target,r.win?'Финиш!':ob?names[ob.type]:r.lamps.length?'Фонари':'Портал');
-  text(m.actionHint,state.hold||(!ob&&r.lamps.length?'Осталось зажечь '+r.lamps.length:ob?.gate?'Прыгай на золото':tip[ob?.type||'F']));
+  m.target.classList.toggle('longName',ob?.type==='L'||ob?.type==='B');
+  const cue=r.win?'':handling(r,ob,state.hold);
+  text(m.actionHint,cue);
+  m.actionHint.classList.toggle('cue',cue.includes('«'));
+  m.actionHint.classList.toggle('wait',!!state.hold);
   text(m.beats,r.practice?'Тренировка':(l.chase?'До тени ':'Ещё ')+left+' уд.');
   m.beats.classList.toggle('low',!r.practice&&left<12);
   text(m.streak,'Серия ×'+r.combo);
   m.streak.classList.toggle('hot',r.combo>=5);
-  const special=l.rule==='lamp'?'Фонари '+(2-r.lamps.length)+'/2':ob?.gate?canGo?'Ворота открыты':'Подожди':r.penalty?'Штраф '+r.penalty:l.chase?'Погоня':l.rule&&l.rule!=='plain'?rules[l.rule][0]:'';
+  const special=l.rule==='lamp'?'Фонари '+(2-r.lamps.length)+'/2':ob?.gate?canGo?'Ворота открыты':'Подожди':r.penalty?'Штраф '+r.penalty:l.chase?'Погоня':l.rule&&l.rule!=='plain'&&l.rule!=='gate'?rules[l.rule][0]:'';
   text(m.lead,special);
   m.lead.classList.toggle('wait',!canGo);
   const f=frac(b+.015);
@@ -3739,7 +3935,7 @@ function postRace(){
     settings.relayBest=Math.max(settings.relayBest,relay.score);store();
     if(r.win)relay.stage++;
     modal('result',`<h1>${r.fail||'Эстафета продолжается'}</h1>
-      <p>Пройдено арен　${relay.stage} · Рекорд　${settings.relayBest}</p>
+      <p>${r.reason?r.reason+' · ':''}Пройдено арен　${relay.stage} · Рекорд　${settings.relayBest}</p>
       <div class="scoreline"><b>${relay.score}</b></div>
       <p class="yellow">${restored?'Возвращено сердце! ':''}Сердца　${Math.max(0,3-relay.refusals)} / 3</p>
       ${r.win?btn('continueCup','Бежит '+runners[runnerId()]+' · '+relayLevel().bpm+' BPM','gold'):btn('cup','Ещё раз','gold')}
@@ -3747,7 +3943,7 @@ function postRace(){
     return;
   }
   if(!r.win){
-    const tip=r.level.chase?'Можно пройти без косточек и вернуться за ними позже.':r.refusals>=3?'Начни с золотой плитки. Неверный вход отнимает сердце.':'В тренировке времени сколько угодно. Поймай ритм, а затем вернись к зачёту.';
+    const tip=r.reason||(r.level.chase?'Можно пройти без косточек и вернуться за ними позже.':'В тренировке времени сколько угодно. Поймай ритм, а затем вернись к зачёту.');
     modal('result',`<div class="subhead">${face(runnerId()+3)}<h2>${r.fail}</h2></div>
       <p>${tip}</p><p class="minor">${r.level.name} · Пройдено снарядов ${r.idx} / ${r.level.obstacles.length}</p>
       ${btn('restart',icon('play')+'Ещё раз','gold')}
@@ -3809,7 +4005,7 @@ function goBack(){
   if(screen==='home')return;
   if(screen==='guide'||screen==='settings'){
     if(previous==='home')return home();
-    if(previous==='preview')return planScreen(plannedLeg);
+    if(previous==='preview')return planScreen(plannedLeg,plannedSpot);
     return leave();
   }
   if(screen==='about'||screen==='calibrate')return options();
@@ -3878,8 +4074,9 @@ function act(id){
     case 'nextChapter':
       if(page===5)finale();else if(readFrom==='diary')diary();else gotoChapter(page+1);break;
     case 'end':focus=47;chapter=5;encore=true;mapScreen();break;
-    case 'encore':encore=!encore;mapScreen();toastMessage(encore?'На бис. Поворот поля, +12 BPM и без подсказок.':'Обычный темп');break;
+    case 'encore':encore=!encore;mapScreen();toastMessage(encore?'На бис · +12 BPM. За нарушение порядка — снятие.':'Обычный темп');break;
     case 'preview':planScreen(savedLeg()?.reports.length||0);break;
+    case 'prevJump':case 'nextJump':planScreen(plannedLeg,plannedSpot+(id==='nextJump'?1:-1));break;
     case 'arcade':arcade();break;
     case 'relay':showRelay();break;
     case 'cup':startRelay();break;
@@ -3889,7 +4086,7 @@ function act(id){
     case 'tune':calibrate();break;
     case 'applyLag':if(calibration?.ready){settings.offset=calibration.offset;store();options()}break;
     case 'lessonBack':lesson--;help();break;
-    case 'lessonNext':if(lesson===4)goBack();else{lesson++;help()}break;
+    case 'lessonNext':if(lesson===lessons.length-1)goBack();else{lesson++;help()}break;
     case 'about':about();break;
     case 'settings':if(screen!=='about')previous=screen;options();break;
     case 'mute':
@@ -3940,7 +4137,7 @@ pads.addEventListener('pointerdown',e=>{
 pads.addEventListener('click',e=>{if(e.detail===0){const d=e.target.closest('button')?.dataset.act;if(d)step(d)}});
 $('field').addEventListener('pointerdown',e=>{
   if(screen!=='playing')return;
-  const rect=$('field').getBoundingClientRect(),[x,y]=project(r.pos);
+  const rect=$('field').getBoundingClientRect(),[x,y]=athleteXY(r);
   const dx=(e.clientX-rect.left)*640/rect.width-x,dy=(e.clientY-rect.top)*360/rect.height-y;
   if(Math.abs(dx)+Math.abs(dy)*2<14)return;
   step(dx>=0?(dy>=0?'right':'up'):(dy>=0?'down':'left'));
@@ -3958,6 +4155,9 @@ addEventListener('keydown',e=>{
     return;
   }
   if(code==='Escape'){act('back');return}
+  if(screen==='preview'&&(d==='left'||d==='right')){
+    e.preventDefault();act(d==='left'?'prevJump':'nextJump');return;
+  }
   if((screen==='arcade'||screen==='map')&&d){
     e.preventDefault();
     if(screen==='arcade'){
@@ -4005,7 +4205,6 @@ function frame(ms){
 }
 scene.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${3+(i*131)%95}%;top:${16+(i*77)%88}%;animation-delay:-${i*.33}s;animation-duration:${4+i%6}s"></i>`).join('');
 costume();audio();home();requestAnimationFrame(frame);
-
 
 </script>
 </body>
