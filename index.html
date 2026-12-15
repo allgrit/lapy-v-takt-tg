@@ -766,10 +766,29 @@ body:not(.portrait) .cupWin p{display:none}
  .classRoom .lessonCard{padding:2.5cqh 1.8cqw;gap:1.65cqh}
  .lessonCard .subhead h2{font-size:clamp(15px,4.6cqh,19px)}
  .lessonCard .face{width:11cqh}
- .lessonCard p{line-height:1.26;min-height:0;flex:none}
+ .lessonCard p{font-size:max(13px,1.81cqw);line-height:1.22;min-height:0;flex:none}
  .lessonCard button{padding:.25em}
- .lessonCard>small{font-size:clamp(10px,3.2cqh,12px)}
  .classIndex{gap:.7cqw}
+ .classIndex button{font-size:clamp(14px,4.55cqh,17px);min-height:max(36px,10.6cqh)}
+ .lessonCard>small{font-size:max(11px,1.51cqw);line-height:1.15}
+ .lessonCard .subhead small{font-size:max(12px,1.65cqw)}
+}
+@container (min-aspect-ratio:3/2) and (max-width:780px){
+ .hudTask{width:26.9%;bottom:11.75%;padding:.48em .55em;display:flex;flex-wrap:wrap;
+   gap:.26em .65em;align-items:baseline;font-size:max(10px,1.52cqw)}
+ .hudTask #target{order:1;font-size:max(13px,2.12cqw)}
+ .hudTask #target.longName{font-size:max(12px,1.88cqw)}
+ .hudTask #tally{order:2;font-size:max(10px,1.52cqw)}
+ .hudTask .handling{order:3;flex-basis:100%;line-height:1.15}
+ .hudTask #actionHint{font-size:max(11px,1.64cqw);color:#e1defe}
+ .hudTask #actionHint.cue{color:var(--mint)}
+ .hudTask #actionHint.wait{color:var(--gold)}
+ .hudTop strong,.hudTop{font-size:max(10px,1.68cqw)}
+ .tempo,#lead{font-size:max(10px,1.54cqw)}
+ .tempo{gap:1cqw}
+ #streak{font-size:max(11px,1.74cqw)}
+ .hudTop .icon{align-self:flex-start;z-index:2}
+ .touch .hudTop .icon{min-width:max(36px,5.8cqw);height:max(36px,5.8cqw)}
 }
 
 /* Главная и клубные старты */
@@ -2747,7 +2766,7 @@ function handling(r,ob,hold){
   const k=ob.type;
   if(r.part){
     if(k==='W')return r.part===6?'До последней стойки!':'Держи ритм до выхода';
-    if(k==='S')return r.part===1?'Ещё шаг за ось':'«Да!» Вперёд через зону';
+    if(k==='S')return r.part===1?'Ещё шаг за ось':'«Да!» Через зону';
     if(r.part===ob.tiles.length){
       const next=r.level.obstacles[r.idx+1],to=next?.entry||r.level.end;
       const forward=same(ob.exit,to)?next?.dir===ob.dir:toDir(ob.exit,to)===ob.dir;
@@ -3861,7 +3880,7 @@ const drills=[
    'На горке пройди через конёк. На буме сохрани прямую. Веди собаку до конца каждого сходного трапа через жёлтую зону.',
    'При сходе с горки и бума важно задеть зону хотя бы частью лапы.'],
   ['Качели','15','S25R','75','25 55 65',
-   'После оси остановись на один удар. Дождись, когда доска коснётся земли. На «Да!» веди собаку через зону схода.',
+   'После оси остановись на один удар. Дождись, когда доска коснётся земли. По команде <b class="mint">ДА!</b> веди собаку через зону схода.',
    'До касания земли подожди один удар. Ранний сход приносит пять штрафных баллов.'],
   ['Слалом','38','W37U','53','37 45 43',
    'Первая стойка слева от собаки. Веди её между стойками до конца. При ошибке вернись в пропущенный створ.',
@@ -4692,7 +4711,7 @@ function brief(first=false){
   const l=nextRun();
   const key=first?'intro':l.chase?'chase':l.rule||'plain';
   const [title,instruction]=first?['Шаг в такт','Когда ромбы сойдутся у лапки, нажми одну стрелку. Можно пропускать удары.']:l.chase?['Обгони тень','За полупрозрачной собакой можно следить на поле. Попади в портал раньше неё. '+(l.rule==='plain'?'':rules[l.rule][1])]:rules[key];
-  modal('intro',`<div class="subhead">${face(first?3:regions[chapter].friend)}<h2>${title}</h2></div>
+  modal('intro',`<div class="subhead">${face(first?3+runnerId():regions[chapter].friend)}<h2>${title}</h2></div>
     ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Веди собаку по номерам. С золотой клетки нажми в сторону препятствия. После последнего беги к флажку.':l.name+' · '+l.bpm+' BPM'}</p>
     ${row(btn('leave','Назад')+btn('run',icon('play')+'Побежали!','gold'))}`,'guideSheet');
 }
@@ -4702,7 +4721,7 @@ function calibrate(){
   modal('calibrate',`<h2>Поймай ритм</h2>
     <p id="tuneText">Нажимай на лапку в такт щелчкам. Нужно восемь нажатий. Можно использовать пробел.</p>
     <button id="tapBeat" type="button" aria-label="Отбить ритм">${icon('paw')}</button>
-    <small>Правила · ${lesson+1} из ${lessons.length}</small><div class="pips">${Array.from({length:8},()=>'<i></i>').join('')}</div>
+    <small id="tuneProgress" class="mint" aria-live="polite">Нажатия · 0 из 8</small><div class="pips">${Array.from({length:8},()=>'<i></i>').join('')}</div>
     <div class="row" id="tuneActions">${btn('back','Отмена')}</div>`,'guideSheet');
   Band.stop();soundtrack='';
   calibration={start:Band.now()+.55,last:-1,next:0,samples:[],beat:.78};
@@ -4723,6 +4742,7 @@ function tapBeat(){
   if(n<=q.last||delta<-.18)return;
   q.last=n;
   q.samples.push(Math.round((delta-n*q.beat)*1000));
+  $('tuneProgress').textContent='Нажатия · '+q.samples.length+' из 8';
   menu.querySelectorAll('.pips i')[q.samples.length-1].classList.add('on');
   $('tapBeat').classList.add('strike');
   setTimeout(()=>$('tapBeat')?.classList.remove('strike'),96);
@@ -4750,7 +4770,7 @@ function options(){
 function about(){
   modal('about',`<h1>Лапки в такт</h1><p>Пиксельное путешествие Хлои и Эйвы, двух аусси из «Дневника Хлои». Музыка звучит в реальном времени. Для точной игры попробуй проводные наушники.</p>
     <p>За основу взяли правила аджилити РКФ и тренировки из «Дневника Хлои». Короткие связки, ритм, сердца и портал придуманы для игры.</p>
-    <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Версия 1.0. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
+    <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Версия 1.0.1. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
     ${btn('settings','К настройкам','gold')}`,'aboutSheet');
 }
 function relayLevel(){
@@ -4850,8 +4870,11 @@ function raceTick(){
     m.way.dataset.dir=arrow;
     if(arrow)m.way.firstElementChild.style.transform='rotate('+(45+90*dirs.indexOf(arrow))+'deg)';
   }
-  text(m.actionHint,cue.startsWith('«')&&cue.endsWith('»')?'Команда '+cue:cue);
-  m.actionHint.classList.toggle('cue',cue.includes('«'));
+  // На маленьком поле кавычки сливаются с восклицательным знаком.
+  const command=cue.includes('«');
+  const label=command?cue.replace(/«([^»]+)»/,(_,word)=>word.toUpperCase()):cue;
+  text(m.actionHint,cue.startsWith('«')&&cue.endsWith('»')?'Команда '+label:label);
+  m.actionHint.classList.toggle('cue',command);
   m.actionHint.classList.toggle('wait',!!state.hold);
   const comet=context==='meet'&&l.meet>=16&&!r.practice;
   const kite=context==='meet'&&l.meet>=8&&l.meet<16&&!r.practice;
