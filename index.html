@@ -101,7 +101,7 @@ button.icon svg{width:52%;height:52%}
 .starBar{white-space:nowrap}
 .face{
  display:inline-block;position:relative;flex-shrink:0;width:4.9em;aspect-ratio:1;
- background:url(assets/cast.webp?v=4093c1f6) 0 0/300% 200%;border-radius:.36em;box-shadow:0 0 0 var(--edge) var(--ink),0 .26em var(--ink)
+ background:url(assets/cast.webp?v=8f40e343) 0 0/300% 200%;border-radius:.36em;box-shadow:0 0 0 var(--edge) var(--ink),0 .26em var(--ink)
 }
 .bar{height:.6em;display:block;min-width:2.8em;background:#100f2a;padding:2px;flex:1}
 .bar i{display:block;background:var(--mint);box-shadow:inset 0 2px #b8fff4;height:100%}
@@ -2761,7 +2761,6 @@ const regions = [
 const routesPerStage=[1,1,1,1,2,1,2,3], firstRoute=[0,1,2,3,4,6,7,9];
 const formats=['Разминка','Техника','Джампинг','Поиск','Эстафета','Погоня','Полуфинал','Финал'];
 const friends=['Микс','Коди','Миса'];
-const friendLabel=id=>id===2?'Миса · бордер-колли':friends[id];
 const runners=['Хлоя','Эйва'];
 const rules={
   plain:['Аджилити','Веди собаку по номерам. Золотая клетка показывает сторону захода.'],
@@ -3470,7 +3469,7 @@ function story(){
   const intro=chapter===0;
   display('story',`<div class="saga">
     <div class="flagline">Глава ${chapter+1} / 6</div><h1>${intro?'Кубок шести огней':zone.name}</h1></div>
-    <div class="dialog">${face(zone.friend)}<div><b>${friendLabel(zone.friend)}</b><p>${zone.start}</p></div>
+    <div class="dialog">${face(zone.friend)}<div><b>${friends[zone.friend]}</b><p>${zone.start}</p></div>
     ${btn('listen','К трассам '+icon('play'),'gold')}</div>`);
 }
 const stops=[[12,83],[32,66],[20,34],[50,85],[60,50],[44,21],[77,74],[88,28]];
@@ -3623,7 +3622,7 @@ function tasks(){
   display('tasks',`${header('Задания','map',price(progress.coins))}
     <div class="subnav">${ib('prevTask','arrow','Предыдущая глава',-90)}<h2>${regions[questPage].name}</h2>${ib('nextTask','arrow','Следующая глава',90)}</div>
     <div class="tasklist">${q.map(({name,friend,task,count,goal,ready,claimed,index,coins})=>`<article class="quest ${claimed?'taken':''}">
-      ${face(friend)}<div class="request"><small>${friendLabel(friend)}</small><h3>${name}</h3><p>${task}</p>
+      ${face(friend)}<div class="request"><small>${friends[friend]}</small><h3>${name}</h3><p>${task}</p>
       <div class="row">${bar(count,goal)}<span>${count} / ${goal}</span></div></div>
       ${claimed?'<b class="done">'+icon('check')+'Готово</b>':ready?btn('claim'+index,'Забрать '+price(coins),'gold claim'):price(coins)}</article>`).join('')}
       <article class="quest chest">${icon('chest')}<div class="request"><h3>Сундук за звёзды</h3><p>Световой след «${regions[questPage].fire}»</p>
