@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11102a">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Игра в ритме аджилити. Хлоя и Эйва, шесть регионов и 48 этапов на пути к Кубку шести огней.">
+<meta name="description" content="Ритм-аджилити с Хлоей и Эйвой. Шесть регионов, 48 этапов Кубка, 24 трассы клуба и забеги с друзьями.">
 <title>Лапки в такт • Кубок шести огней</title>
 <link rel="icon" href="assets/app.png">
 <meta property="og:title" content="Лапки в такт • Хлоя и Эйва">
-<meta property="og:description" content="Кубок шести огней. Пройди 48 этапов ритм-аджилити с двумя аусси.">
+<meta property="og:description" content="Выиграй Кубок шести огней, собери 24 значка клуба и вызови друга на забег с твоей тенью.">
 <meta property="og:image" content="https://allgrit.github.io/lapy-v-takt-tg/assets/app.png">
 <script id="tg" async src="https://telegram.org/js/telegram-web-app.js?65"></script>
 <style>@font-face{font-family:Pixel;src:url(assets/PressStart2P-Regular.ttf);font-display:swap}
@@ -123,7 +123,7 @@ button.icon svg{width:52%;height:52%}
 .sheet h1,.sheet h2{color:var(--cream)}
 .sheet>.row,.sheet>button{flex-shrink:0}
 @keyframes arrive{from{transform:translateY(.5em);opacity:.4}to{transform:none;opacity:1}}
-.tools{position:absolute;top:3.75%;right:2.2%;gap:.68cqw}
+.tools{position:absolute;top:3.75%;right:2.2%;gap:.68cqw;z-index:1}
 .tools .icon{--hit:5.1cqw}
 .title{
  position:absolute;top:9.8%;left:2.4%;width:37%;text-align:center;transform:rotate(-4deg) skewX(-5deg);color:#fff6ce;animation:popIn .32s ease-out
@@ -191,7 +191,7 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .dossierTop>b{text-transform:uppercase;letter-spacing:.06em}
 .dossierTop .stars{font-size:1.7cqw}
 .dossier h2{font-size:2cqw}
-.preview{display:flex;gap:1.2cqw;align-items:center}
+.dossier .preview{display:flex;gap:1.2cqw;align-items:center}
 .miniField{display:block;padding:0;width:54%;min-height:0;border-radius:.4em;overflow:hidden;box-shadow:none;aspect-ratio:16/9}
 .miniField canvas{display:block;width:100%;height:100%}
 .miniField svg{position:absolute;right:0;bottom:0;background:var(--ink);padding:.24em;width:1.4em;height:1.4em}
@@ -219,11 +219,18 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .dialog button{margin-left:auto;flex-shrink:0}
 .flames{display:flex;gap:.78em;margin-top:1em;width:fit-content;padding:.58em 1em;background:#17102cdb;border:2px solid #554677}
 .flames .i-fire{font-size:var(--big);color:inherit}
-.cupWin{position:absolute;left:4%;right:4%;bottom:2.4%;display:grid;justify-items:center;gap:.47cqw;text-align:center}
+.cupWin{position:absolute;left:4%;right:4%;bottom:1.8%;display:grid;justify-items:center;gap:.47cqw;text-align:center;animation:arrive .5s ease-out}
+.cupStats{display:flex;align-items:center;justify-content:center;gap:1.64em;font-size:var(--btn);color:var(--cream)}
+.cupStats span{display:flex;align-items:center;gap:.42em}
+.cupStats .i-task{color:var(--mint)}
+.cupWin h1{text-shadow:0 .09em #ae3851,0 .16em #1d0b27}
+body:not(.portrait) .cupWin h1{display:flex;align-items:center;gap:1.2em}
+body:not(.portrait) .cupStats{margin:.5em 0 .15em;font-size:1.34cqw}
+body:not(.portrait) .cupWin p{display:none}
 .cupWin h1{font-size:2.55cqw;color:var(--gold)}
 .cupWin button{white-space:nowrap;font-size:var(--txt);min-height:3.5cqw}
 .cupWin p{font-size:1.24cqw}
-.regions{position:absolute;inset:16% 4% 17%;display:grid;gap:2.3cqw 1.5cqw;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.regionGrid{position:absolute;inset:16% 4% 17%;display:grid;gap:2.3cqw 1.5cqw;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
 .region{padding:0;overflow:hidden;isolation:isolate;border-color:#7874a6}
 .region.chosen{border-color:var(--gold);color:var(--cream)}
 .region .landscape{position:absolute;inset:0;z-index:-2;transition:transform .2s}
@@ -271,6 +278,8 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .trails h3{font-size:var(--txt);padding-right:.5em}
 .trails button{flex:1;padding:0;font-size:1.35cqw;min-height:3.65cqw}
 .trails button span{font-size:1.18em}
+.trails .rainbow{color:white;background:linear-gradient(130deg,#c92f63,#d6782d,#159d8c,#4436a9)}
+.trails .rainbow svg{filter:drop-shadow(0 2px #392957)}
 .photo{flex:1.26;position:relative;transform:rotate(-3deg);border:solid .68cqw var(--cream);box-shadow:0 .6em 0 #140923;max-height:93%;align-self:center;height:100%}
 .photo .face,.photo>svg{position:absolute;right:3%;bottom:5%;width:6.2cqw;height:6.2cqw}
 .note{text-align:left}
@@ -281,6 +290,7 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .arcadeMenu{align-items:stretch;justify-content:space-between;gap:.7cqw;padding:1.26cqw 1.6cqw}
 .arcadeMenu .miniField{width:67%;margin:auto}
 .arcMetrics{font-size:1.12cqw;color:var(--mint)}
+.arcMetrics span{white-space:nowrap}
 .arcadeBody .list{display:grid;grid-template-rows:repeat(9,minmax(0,1fr));gap:.61cqw;flex:1.16}
 .list button{min-height:0;padding:.15em .9em;font-size:1.25cqw;display:flex;gap:1.35em}
 .list button>span:first-child{width:1.9em;color:var(--mint)}
@@ -448,7 +458,7 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .portrait .dossier h2{font-size:var(--big)}
 .portrait .dossier p{font-size:var(--txt);line-height:1.27;min-height:0}
 .portrait .dossier .pb{position:absolute;top:14%;right:5%;font-size:var(--tiny)}
-.portrait .preview{gap:4cqw}
+.portrait .dossier .preview{gap:4cqw}
 .portrait .miniField{width:min(47%,21cqh)}
 .portrait .miniField svg{width:1.22em;height:1.22em}
 .portrait .metrics{gap:.45em;font-size:var(--tiny)}
@@ -465,7 +475,7 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .portrait .dialog .face{width:min(17cqw,11cqh)}
 .portrait .dialog p{max-width:none}
 .portrait .dialog button{grid-column:1/3;width:100%}
-.portrait .regions{inset:11% 3.1% 11.6%;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:2.1cqh 2cqw}
+.portrait .regionGrid{inset:11% 3.1% 11.6%;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:2.1cqh 2cqw}
 .portrait .region strong{font-size:var(--txt);line-height:1.17;max-width:88%;text-align:left;bottom:22%}
 .portrait .regstats{font-size:var(--tiny);bottom:6.8%}
 .portrait .subnav{inset:10.2% 6% auto}
@@ -516,12 +526,23 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .portrait .resultsGrid small{font-size:var(--tiny)}
 .portrait .scoreline b{font-size:5cqw}
 .portrait .awards{font-size:var(--tiny);gap:.58em}
-.portrait .finale #scene{background-size:130% auto;background-position:50% 25%;background-repeat:no-repeat}
-.portrait .finale #scene:after{display:block;background:linear-gradient(transparent 39%,#130c30 71%)}
-.portrait .cupWin{bottom:14%;gap:2.6cqh}
-.portrait .cupWin h1{font-size:7.8cqw}
-.portrait .cupWin p{font-size:var(--txt)}
-.portrait .cupWin button{min-height:var(--hit)}
+.portrait .finale #scene{background-image:url(assets/trophy-portrait.webp);background-position:center;background-repeat:no-repeat;background-size:cover}
+.portrait .cupWin{inset:56% 6.1% 3.3%;gap:2.76cqh;align-content:center}
+.portrait .cupWin h1{font-size:min(7.29cqw,3.67cqh)}
+.portrait .cupWin p{max-width:92%;font-size:var(--txt);line-height:1.42}
+.portrait .cupStats{font-size:var(--btn);gap:1.3em}
+.portrait .cupWin button{min-height:var(--hit);font-size:var(--btn)}
+.portrait .cupWin .row{width:93%}
+@container(min-aspect-ratio:73/100) and (max-aspect-ratio:6/5){
+ .portrait .finale #scene{background-image:var(--land),linear-gradient(#1e0a32,#390d46,#130927);background-size:auto 77cqh,cover;background-position:center top}
+ .portrait .finale #scene:after{display:block;background:linear-gradient(transparent 56%,#23082e 76%,#130927)}
+ .portrait .cupWin{inset:57% 7% 3%}
+}
+@container(max-height:565px) and (max-aspect-ratio:6/5){
+ .portrait .cupWin{gap:1.86cqh}
+ .portrait .cupWin p{font-size:12px}
+ .portrait .cupWin button{font-size:13px}
+}
 
 
 .portrait .playing #stage,.portrait .paused #stage{top:30%;left:50%;width:min(106%,68cqh);height:min(73cqw,38cqh);transform:translate(-50%,-50%)}
@@ -564,7 +585,7 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
   .portrait .dossier p{font-size:12px}
   .portrait .dossier .pb{display:none}
   .portrait .dossier .metrics{gap:.23em;font-size:12px}
-  .portrait .preview{gap:6cqw;justify-content:center}
+  .portrait .dossier .preview{gap:6cqw;justify-content:center}
   .portrait .preview .miniField{width:17.55cqh}
   .portrait .saga h1{font-size:8.66cqw}
   .portrait .runner button,.portrait .actions button{height:42px;min-height:42px;font-size:13px}
@@ -688,6 +709,262 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
 .portrait #lead{font-size:min(var(--tiny),3.18cqw)}
 .portrait .pips{gap:.37em}
 .portrait .pips i{width:.52em;height:.52em}
+
+/* Команда проводника и направление шага различаются по форме и цвету. */
+.handling{display:flex;align-items:center;gap:.38em;min-height:1.28em}
+.portrait .handling{grid-column:1/-1}
+#way{flex:none;display:grid;width:1.2em;height:1.2em;place-items:center;color:var(--gold)}
+#way[data-dir=""],#way:not([data-dir]){display:none}
+#way svg{width:100%;height:100%}
+.portrait #actionHint{font-size:min(3.7cqw,var(--txt))}
+.portrait .playing .hudTask{width:72%}
+.portrait .playing #lead{font-size:min(3cqw,var(--tiny));max-width:26%;text-align:right}
+.resultSheet .payout{font-size:var(--txt);min-height:max(37px,3.8cqw);padding:.3em}
+.payout .price,.payout .price svg,.payout .i-chest{color:inherit}
+.paid{font-size:var(--tiny);text-align:center}
+.paid svg{width:1.2em;vertical-align:middle}
+@container(max-height:630px){
+ .resultSheet:has(.payout,.paid){gap:1.15cqh}
+}
+
+
+/* Школа аджилити */
+.classRoom{position:absolute;inset:18% 7% 7%;display:grid;grid-template-columns:1.32fr 1fr;gap:2.4cqw;align-items:center}
+.classRoom .sheet{width:auto;min-height:0;max-height:100%;gap:1.2cqw}
+.classRoom #mini{width:100%;min-height:0;aspect-ratio:16/9;object-fit:contain;background:#100d29}
+.classRoom .blackboard{padding:1cqw}
+.classIndex{display:grid;grid-template-columns:repeat(6,1fr);gap:.6em}
+.classIndex button{min-width:0;padding:.12em;font-size:var(--txt)}
+.lessonCard p{text-align:left;min-height:5.9em}
+.lessonCard .subhead{justify-content:flex-start;text-align:left}
+.lessonCard .subhead small{color:var(--mint);letter-spacing:.12em}
+.lessonCard .subhead h2{margin-top:.21em}
+.lessonCard .face{width:4em}
+.school .bookLink,.lessonCard .journeyLink{font-size:var(--txt)}
+.portrait .classRoom{inset:max(12%,65px) 4.6% 3%;display:flex;flex-direction:column;gap:2cqh;justify-content:center}
+.portrait .classRoom .sheet{padding:1.7cqh 3.8cqw;gap:1.4cqh;width:100%}
+.portrait .classRoom .blackboard{max-height:41cqh;padding:1.4cqh 2.5cqw;flex:1}
+.portrait .classRoom .lessonCard{flex-shrink:0}
+.portrait .lessonCard p{min-height:3em}
+.portrait .classRoom .subhead{gap:1em}
+.portrait .classIndex{gap:1.4cqw}
+.portrait .classIndex button{min-height:max(39px,5cqh)}
+@container(max-height:685px) and (max-aspect-ratio:6/5){
+ .portrait .classRoom .sheet{padding:1.15cqh 2.1cqw;gap:.95cqh}
+ .portrait .lessonCard p{font-size:12px;line-height:1.3}
+ .portrait .lessonCard .face{width:3.1em}
+ .portrait .classRoom .lessonCard button{min-height:39px}
+ .portrait .classRoom .lessonCard .subhead h2{font-size:16px}
+}
+
+.portrait .school header h1{font-size:min(4.65cqw,22px)}
+.portrait .school header .bookLink{font-size:var(--tiny);padding-inline:.52em}
+.portrait .resultSheet .payout{font-size:min(3.72cqw,var(--txt))}
+.portrait .classRoom .blackboard{flex:0 1 auto}
+@container (max-height:420px) and (min-aspect-ratio:3/2){
+ .classRoom{inset:17% 3% 5%;grid-template-columns:1.13fr 1fr;gap:2cqw}
+ .classRoom .lessonCard{padding:2.5cqh 1.8cqw;gap:1.65cqh}
+ .lessonCard .subhead h2{font-size:clamp(15px,4.6cqh,19px)}
+ .lessonCard .face{width:11cqh}
+ .lessonCard p{line-height:1.26;min-height:0;flex:none}
+ .lessonCard button{padding:.25em}
+ .lessonCard>small{font-size:clamp(10px,3.2cqh,12px)}
+ .classIndex{gap:.7cqw}
+}
+
+/* Главная и клубные старты */
+[data-region=roofs]{--land:url(assets/roofs.webp)}
+[data-region=dunes]{--land:url(assets/dunes.webp)}
+[data-region=aurora]{--land:url(assets/aurora.webp)}
+.mainButtons{top:58.8%;gap:.88cqw}
+.mainButtons .play{min-height:5.6cqw}
+.friendsBtn{grid-column:1/-1;--color:#392566;--light:#614894;--shadow:#211645;border-color:#aa91f7;color:#fff3ca}
+.friendsBtn .i-play{font-size:.84em;color:#bea4ff}
+.threeFaces{display:flex;margin-right:.2em}
+.threeFaces .face{width:1.97em;transform:rotate(-7deg);border-radius:35%;box-shadow:0 0 0 .1em #251636}
+.threeFaces .face+.face{margin-left:-.34em;transform:translateY(-.1em)}
+.threeFaces .face:last-child{transform:rotate(7deg)}
+.saves{bottom:2.45%}
+.portrait .mainButtons{gap:1.24cqh 2.7cqw;bottom:4.85%}
+.portrait .mainButtons .play{min-height:clamp(45px,7cqh,75px)}
+.portrait .mainButtons .friendsBtn{min-height:clamp(42px,6cqh,68px);padding:.17em}
+.portrait .saves{bottom:.95%}
+.swatches{grid-template-columns:repeat(4,1fr)}
+.i-mail,.i-kite,.i-comet{color:var(--gold)}
+.meets{position:absolute;inset:17% 4.75% 23%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.1cqw}
+.meetCard{display:block;text-align:left;overflow:hidden;padding:0;border-radius:.68em;border:var(--edge) solid #c6a5ff;box-shadow:0 .39em #1a102c,0 0 0 var(--edge) #180d24}
+.meetCard:nth-child(2){border-color:#7de4fa}
+.meetCard:nth-child(3){border-color:#85f5ca}
+.meetCard .vista,.meetCard:after{position:absolute;inset:0}
+.meetCard:after{content:"";background:linear-gradient(transparent 18%,#10082e14 37%,#110b2cab 61%,#100d29 86%)}
+.meetCard .vista{background-position:68% 45%}
+.meetCard:first-child .vista{background-position:85% 50%}
+.meetCard:last-child .vista{background-position:92% 40%}
+.hostName,.meetTally{position:absolute;left:6%;right:6%;z-index:1;display:flex;align-items:center;gap:.8em}
+.hostName{bottom:21%;text-shadow:0 2px 1px var(--ink)}
+.hostName .face{width:24%;border:2px solid #ffe7b0}
+.hostName b{display:block;margin-top:.25em;font-size:1.94cqw;line-height:1.08}
+.hostName small{font-size:var(--txt);color:#fff9dd}
+.meetTally{bottom:5.9%;border-top:2px solid #c3baf052;padding-top:4%;font-size:var(--txt)}
+.meetTally span,.meetStars,.meetPrize span,.meetGoal,.goalStamp,.dayCard{display:flex;align-items:center;gap:.45em}
+.meetTally>.i-play,.dayCard>.i-check,.dayCard>.price{margin-left:auto}
+.meetTally>.i-play{color:var(--mint)}
+.dayCard{position:absolute;inset:81.5% 4.75% 5%;padding:0 1.3em;gap:1em;background:linear-gradient(95deg,#313763,#201941);border-color:#8a85b7;text-align:left}
+.dayCard small{display:block;margin-top:.21em}
+.dayClock{color:var(--mint);font-size:1.7em;display:flex}
+.dayCard>.i-check{color:var(--mint);font-size:1.6em}
+.meetBody{position:absolute;inset:16.8% 6% 5%;display:grid;align-items:center;grid-template-columns:1.1fr 1fr;gap:4cqw}
+.meetLeft{display:flex;flex-direction:column;gap:2cqw}
+.meetIntro{display:flex;align-items:center;gap:1.5em;padding:1.2em;border-radius:.6em;background:#100d29ec;border:var(--edge) solid #887ca2;box-shadow:0 .4em #141230}
+.meetIntro .face{width:6.5em}
+.meetIntro>div{flex:1}
+.meetIntro b{display:flex;justify-content:space-between;align-items:center;gap:.3em;color:var(--accent);font-size:var(--btn);margin-bottom:.35em}
+.meetIntro b small{font-size:min(.83em,var(--tiny));color:#ddd5ff}
+.meetIntro b small svg{color:var(--accent)}
+.arcadeMenu h2 .price,.arcadeMenu h2 .i-check{display:inline-flex;vertical-align:baseline;font-size:.87em}
+.arcadeMenu h2 .i-check,#lead.ready{color:var(--mint)}
+#lead.late{color:var(--coral)}
+#lead.rival{color:#9befff;gap:.42em}
+#lead.rival:before{content:"";width:.65em;height:.65em;transform:rotate(45deg);background:#71e9ff;box-shadow:0 0 .5em #38a5ef}
+.meetPrize .putScarf{color:var(--gold);border-color:#cb824c}
+.meetPrize .putScarf.equipped{color:var(--mint);border-color:#4ea8b3}
+.clubHint{font-size:var(--tiny);color:var(--cream)}
+.countin .ownShadow{color:#98eaff}
+.meetIntro p{min-height:3.75em}
+.meetList{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw}
+.meetList button{flex-direction:column;padding:.54em .16em;gap:.23em;min-height:0;border-color:#9483ac}
+.meetList button.chosen{border-color:var(--cream)}
+.meetList .stars{font-size:1.19cqw}
+.meetList .chosen .stars .lit svg{color:#ffcb44}
+.meetList button>svg:not(.i-lock){position:absolute;right:9%;top:11%;font-size:.81em;color:var(--gold);filter:drop-shadow(0 2px #893349)}
+.meetList .i-lock{color:#aaaac6}
+.meetPrize{display:flex;align-items:center;justify-content:space-evenly;gap:.75em;background:#100d29ed;border-radius:.47em;min-height:4.42cqw}
+.meetPrize button{font-size:var(--tiny);min-height:2.6em;border-color:var(--mint)}
+.meetRun.sheet{width:100%;align-items:stretch;gap:1.02cqw;padding:1.36cqw 1.8cqw;max-height:100%}
+.meetRun .miniField{width:84%;min-height:0;aspect-ratio:16/9;align-self:center}
+.meetRun .miniField canvas{height:100%;object-fit:contain}
+.meetGoal,.goalStamp{justify-content:center;color:var(--gold)}
+.meetGoal .i-check{color:var(--mint)}
+.ghostSwitch{color:var(--accent);font-size:var(--tiny);min-height:2.55em}
+.postcard{position:absolute;inset:6% 6% 10%;display:flex;align-items:end;justify-content:space-between}
+.postcard .sheet{flex:none}
+.postcard .subhead{justify-content:start;text-align:left}
+.postcard .subhead h2{margin-top:.24em}
+.postcard p{text-align:left}
+.postcard .stamp{align-self:start;display:flex;align-items:center;gap:.56em;transform:rotate(-4deg);padding:.7em 1em;background:#321748dd;color:#ffedc4;border:3px dashed #ffefc2;font-size:var(--big)}
+.card #menu>.icon{position:absolute;left:3%;bottom:4%}
+.diary .postcard{bottom:19%}
+.portrait .meets{inset:11.65% 4.6% 16.8%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:1.85cqh}
+.portrait .meetCard:after{background:linear-gradient(90deg,#140c2b81,transparent 76%),linear-gradient(to top,#100d29f2,transparent 75%)}
+.portrait .meetCard .vista{background-position:50% 17%}
+.portrait .hostName{bottom:11.5%;left:4%;right:13%;gap:.96em}
+.portrait .hostName b{font-size:min(4.85cqw,2.6cqh)}
+.portrait .hostName small{font-size:var(--tiny)}
+.portrait .hostName .face{width:min(16cqw,8.8cqh)}
+.portrait .meetTally{top:7%;right:3%;left:auto;bottom:auto;background:#120d32d9;padding:.38em .62em;border-radius:.42em;border:0;font-size:var(--tiny)}
+.portrait .meetTally .i-play{display:none}
+.portrait .dayCard{inset:86% 4.6% 3%;padding:0 .83em;gap:.62em;font-size:var(--txt)}
+.portrait .dayCard small{font-size:min(3.12cqw,var(--tiny))}
+
+.portrait .meetBody{inset:max(10%,64px) 4.5% 3.2%;display:flex;flex-direction:column;justify-content:center;gap:2.16cqh}
+.portrait .meetBody>div{width:100%}
+.portrait .meet header h1{font-size:min(var(--big),4.6cqw)}
+.portrait .meetLeft{gap:1.35cqh}
+.portrait .meetIntro{gap:.91em;padding:.72em;background:#120e2edb}
+.portrait .meetIntro .face{width:min(15.6cqw,8.4cqh)}
+.portrait .meetIntro p{font-size:var(--tiny);line-height:1.25}
+.portrait .meetIntro b{font-size:var(--txt);margin-bottom:.19em}
+.portrait .meetList{gap:1cqh 2cqw}
+.portrait .meetList button{height:max(5.85cqh,43px);gap:.1em}
+.portrait .meetList .stars{font-size:var(--tiny)}
+.portrait .meetPrize{font-size:var(--tiny);min-height:3.9cqh;padding:.2em}
+.portrait .meetPrize span{gap:.3em}
+.portrait .meetRun.sheet{display:grid;grid-template-columns:41% 1fr;grid-template-rows:auto auto auto auto auto;column-gap:2.74cqw;row-gap:1.34cqh;padding:2cqh 3.47cqw;align-items:center}
+.portrait .meetRun .miniField{grid-row:1/4;width:100%;grid-column:1;min-height:10cqh;background:#110c27}
+.portrait .meetRun h2,.portrait .meetGoal,.portrait .meetRun small{justify-content:flex-start;text-align:left;font-size:var(--tiny)}
+.portrait .meetRun h2{font-size:var(--btn)}
+.portrait .meetRun .runner,.portrait .meetRun .actions{grid-column:1/-1}
+.portrait .meetRun .ghostSwitch{font-size:var(--tiny);padding:.26em}
+.portrait .postcard{flex-direction:column;align-items:center}
+.portrait .postcard .stamp{margin-top:6cqh}
+.portrait .postcard .sheet{width:100%}
+.portrait .card .postcard{bottom:15%}
+@container(max-aspect-ratio:6/5) and (max-height:705px){
+ .portrait .mainButtons{bottom:4.48%;gap:1cqh 2cqw}
+ .portrait .mainButtons .play{min-height:43px}
+ .portrait .mainButtons button:not(.play){min-height:39px;padding-block:.1em}
+ .portrait .home #scene{background-position:50% 59%}
+ .portrait .meetBody{gap:1.26cqh}
+ .portrait .meetIntro{padding:.44em}
+ .portrait .meetIntro p{font-size:12px}
+ .portrait .meetRun.sheet{padding:1.46cqh 2.63cqw;gap:.86cqh 1.89cqw}
+ .portrait .meetList button{height:40px;font-size:13px}
+ .portrait .meetRun .actions button{min-height:39px}
+ .portrait .meetRun h2{font-size:14px}
+ .portrait .meetPrize button{font-size:11px}
+ .portrait .meetPrize{font-size:11px}
+}
+@container(min-aspect-ratio:6/5) and (max-width:940px){
+ .mainButtons{top:57%;gap:.8cqw}
+ .mainButtons .play{min-height:5.5cqw}
+ .mainButtons button:not(.play){min-height:4.43cqw;padding-block:.25em}
+ .saves{font-size:1.33cqw}
+ .meetBody{inset:16% 4% 4%;gap:3cqw}
+ .meetLeft{gap:1.3cqw}
+ .meetIntro{gap:1em;padding:.86em}
+ .meetIntro .face{width:5.43em}
+ .meetIntro p{font-size:1.65cqw;line-height:1.29}
+ .meetRun.sheet{gap:.61cqw;padding:1.02cqw 1.79cqw}
+ .meetRun .miniField{width:61%}
+ .meetRun .ghostSwitch,.meetRun>small{font-size:1.41cqw}
+ .meetList button{font-size:1.73cqw}
+ .meetPrize{font-size:1.52cqw}
+ .meetRun .actions button{min-height:4.5cqw}
+}
+
+
+/* Гонка с записью друга */
+.duelBody{position:absolute;inset:16% 6% 5%;display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:4cqw}
+.duelField{display:grid;justify-items:center;gap:1.5cqw}
+.duelField .miniField{width:100%}
+.trackBanner{padding:.44em 1em;border:var(--edge) dashed var(--accent);color:var(--cream);background:#241443ed;transform:rotate(-2deg);font-size:var(--big)}
+.sheet.duelInfo{width:100%;gap:1.35cqw;padding:1.9cqw 2.25cqw}
+.duelist{display:flex;align-items:center;text-align:left;border:var(--edge) solid #665f99;background:#191333d9;border-radius:.43em;padding:.58em 1.03em;gap:1.15em}
+.duelist .face{width:3.68em}
+.duelist small{display:block;margin-bottom:.27em}
+.duelist b{font-size:var(--btn)}
+.duelist.victor{border-color:var(--gold);background:linear-gradient(115deg,#4d2543,#35243e)}
+.duelist .i-cup{font-size:1.84em;margin-left:auto}
+.podium{display:flex;flex-direction:column;gap:.55em}
+#challengeURL{width:100%;-webkit-user-select:text;user-select:text;border:2px solid var(--border);border-radius:.36em;color:#b4ffea;padding:.7em .64em;outline-color:var(--gold);background:#0e0b2a;font-family:monospace;font-size:max(14px,1.09cqw);text-align:center}
+.inviteBtn{font-size:var(--txt);color:var(--mint);border-color:#45beb1;background:#162c40;min-height:max(34px,3.38cqw);box-shadow:0 .16em #120e2c}
+.clubResult{gap:.81cqw}
+.goalStamp{font-size:var(--txt)}
+.portrait .duelBody{inset:max(12%,61px) 5% 4%;display:flex;flex-direction:column;justify-content:center;gap:2cqh}
+.portrait .duelField{width:100%;gap:1.6cqh}
+.portrait .duelField .miniField{width:min(76cqw,44cqh)}
+.portrait .sheet.duelInfo{gap:1.41cqh;padding:2cqh 4.3cqw}
+.portrait .clubResult{gap:1.16cqh}
+@container(max-height:650px) and (max-aspect-ratio:6/5){
+  .portrait .duelBody{gap:1.33cqh}
+  .portrait .trackBanner{font-size:var(--btn)}
+  .portrait .duelist{padding:.39em .78em}
+  .portrait .duelist .face{width:3em}
+  .portrait .sheet.duelInfo{gap:1.15cqh;padding:1.35cqh 3.69cqw}
+  .portrait .duelInfo h1{font-size:var(--big)}
+  .portrait .duelInfo p{line-height:1.19}
+  .portrait .clubResult{gap:.97cqh;padding:1.92cqh 4.03cqw}
+}
+@container(min-aspect-ratio:6/5) and (max-width:940px){
+  .duelBody{inset:16% 4% 4%;gap:3cqw}
+  .sheet.duelInfo{padding:1.25cqw 2cqw;gap:.77cqw}
+  .duelist{padding:.4em 1em}
+  .duelist .face{width:3em}
+  .clubResult{gap:1cqh}
+  .clubResult button{min-height:8.85cqh}
+  .inviteBtn{font-size:1.63cqw}
+  .clubHint,.clubResult .goalStamp{font-size:1.57cqw}
+}
 </style>
 </head>
 <body>
@@ -894,6 +1171,42 @@ const host=(()=>{
         [33,'ACEG','C-E- A--- .G-E .C--'], [40,'GBde','E-G- B--- .... .G--'],
         [36,'Gce','E--- .G-- A--- G-E-'], [38,'FAd','F--- .D-- .... ..GA']
       ]
+    },
+    { // Почтовые часы. Пружинящий бас и две короткие фразы в до миноре.
+      flat:'BEA',tonic:60,minor:true,lead:'keys',bass:'clock',bars:[
+        [36,'EGcB','G-.G .c-e d-c- .G--'], [32,'AEGc','A--G ..E- G--. .B-c'],
+        [34,'BFAd','d-.d .f-e d--- .F-G'], [31,'GbdF','B--G .D-- ..G- B-d-'],
+        [36,'EGcB','G-.G .c-e g-e- .d-c'], [32,'AEGc','A--G ..E- G--- .G-c'],
+        [29,'FAce','f-e- d-c- .A-- .c-d'], [31,'GBdf','B--- G-.G ..B- c-d-'],
+        [39,'EGbd','e--d .B-G B--- .G-e'], [34,'BFAd','d-c- B--- .F-- .D-E'],
+        [32,'AEGc','c--- .A-G E-.G .A-c'], [36,'EGcB','d-e- .G-- .B-G .E-G'],
+        [29,'FAce','A-.A .c-e f-e- .d-c'], [34,'BFAd','d--B .G-- .F-- .d-e'],
+        [32,'AEGc','g-f- e-c- .A-- G-.A'], [31,'GBdf','B--d .G-- ..G- .B-c']
+      ]
+    },
+    { // Южный ветер. Ломаная гитара и восходящий припев в ре мажоре.
+      sharp:'FC',tonic:62,lead:'plucked',bass:'surf',bars:[
+        [38,'FAdE','A-D- F--A .B-A F---'], [33,'AEGc','E--- .c-B A--- ..E-'],
+        [35,'BDFA','F-B- d--F .A-B d-F-'], [31,'GBde','G--- .B-A G--- .D-E'],
+        [38,'DFAd','F--A .d-F A-.c d---'], [33,'AcEG','e--- .c-A G-.E .F-A'],
+        [31,'GBd','B-d- g--d .B-- A-G-'], [33,'AEc','A--- ..A- .E-F G-A-'],
+        [35,'BFAd','d--F .A-B F-A- B---'], [31,'GBde','e--- .d-B G--- A-B-'],
+        [38,'FAdE','A-F- d--A .B-A F-E-'], [33,'AcEG','c--- .A-- .E-- ..D-'],
+        [40,'EGBd','E-F- G--A B-d- .B-G'], [31,'GBde','d-B- e--d .B-- G-A-'],
+        [38,'FAdE','f-e- d--A F-E- D-F-'], [33,'AEc','A--- ..A- E-F- .G-A']
+      ]
+    },
+    { // По созвездиям. Эхо колокольчиков в ре миноре.
+      flat:'B',tonic:62,minor:true,lead:'bell',bass:'orbit',bars:[
+        [38,'DFac','d--- .A-F A--. .c--'], [34,'BFAd','B--- .F-D F--- ..A-'],
+        [41,'FAce','c--A f--e c--- .A-G'], [36,'EGcd','G--- E--D .G-- ....'],
+        [38,'DFac','d--- .A-F A--. .e--'], [34,'BFAd','f--- .d-B A--- ..F-'],
+        [31,'GBdf','g--- f-d- .B-- G-F-'], [33,'Aced','A--- .... .G-- e---'],
+        [34,'BFAd','f--- .d-- .A-B .d-f'], [36,'EGcd','e--d c-G- E--- ....'],
+        [38,'DFAc','A--- .d-e f--- ..A-'], [33,'Aced','c--- ..e- .A-- ..G-'],
+        [31,'GBdf','B--- .d-f g--f .d--'], [34,'BFAd','B-d- .f-e d--- .A-F'],
+        [36,'EGcd','c--- e-g- .e-- ..c-'], [33,'Aced','A--- .E-- A--- ..c-']
+      ]
     }
   ];
 
@@ -1033,6 +1346,9 @@ const host=(()=>{
   // Позиции шестнадцатых и сдвиги басовых нот. У мелодии сохраняется
   // точная сетка, свинг на набережной получают только синкопы аккомпанемента.
   const patterns = {
+    clock:  [[0,0,2.3],[3,12,.8],[6,7,1.2],[8,0,2.2],[10,7,1.24],[13,12,1.45],[15,7,.7]],
+    surf:   [[0,0,2],[3,7,1],[5,12,1.8],[8,0,3],[11,7,.9],[13,12,2]],
+    orbit:  [[0,0,3.1],[4,12,1.3],[6,7,1.2],[8,0,3.1],[12,7,1.4],[14,12,1.2]],
     lantern:[[0,0,2.5],[3,12,.9],[6,7,1.5],[8,0,3.7],[13,7,.95],[14,12,1.4]],
     ice:    [[0,0,1.6],[2,7,1.6],[4,12,1.6],[6,7,1.6],[8,0,2.5],[11,7,.88],[12,12,1.62],[14,7,1.62]],
     walk:   [[0,0,5],[8,7,3],[14,12,1.1]],
@@ -1060,6 +1376,8 @@ const host=(()=>{
         if (!rest) hit(hats, time + .011, 'clap', finale ? .25 : .16);
       }
     }
+    if(song.bass==='clock'&&(s===2||s===10))hit(hats,t,'tap',.082,s===2?1.48:1.17);
+    if(song.bass==='surf'&&(s===3||s===11||s===15))hit(dry,t,'clap',.075,1.18);
     if(song.bass==='lantern'&&[3,8,11,14].includes(s))hit(dry,t,'tom',.18,s===3?1.45:.94);
     if (s === 0 && bar % 8 === 0) hit(sparkle, time, 'crash', rest ? .067 : .155);
     if (s % 4 === 2) hit(hats, t, rest || (s === 6 && !finale) ? 'hat' : 'open', rest ? .105 : .16, 1.05);
@@ -1080,7 +1398,7 @@ const host=(()=>{
         }
       }
     }
-    const held = song.bass === 'motor' || rest || part === 1;
+    const held = song.bass === 'orbit' || song.bass === 'motor' || rest || part === 1;
     if (held ? s === 0 : s === 2 || s === 6 || s === 10 || s === 14) {
       chord.forEach((midi, i) => {
         note(pads[i % 2], t, 'pad', midi - 12 + (i % 2 ? .037 : -.04),
@@ -1240,6 +1558,13 @@ const host=(()=>{
     palette[key] = [parseInt(v.slice(0,2),16), parseInt(v.slice(2,4),16), parseInt(v.slice(4),16), 255];
   }
 
+  // Холодная палитра и светлый контур тени читаются на тёмном полу.
+  const ice={};
+  for(const [key,[r,g,b]] of Object.entries(palette)){
+    const l=(r*3+g*6+b)/10;
+    ice[key]=l<52?[16,41,107,255]:l<106?[27,92,199,255]:l<157?[32,164,238,255]:
+      l<211?[93,226,255,255]:[186,255,255,255];
+  }
   window.dogColors = (who,colors) => {
     const keys = who?'EFGI':'ABCD';
     const next=colors|| (who?'b42d53 ff4f55 ff9080 ffddae':'136277 15b3bb 41fbe1 affff3');
@@ -1343,15 +1668,16 @@ const host=(()=>{
         }
       }
     }
-    function finish() {
+    function finish(shadow=false) {
+      const paint=shadow?ice:palette;
       const tile=document.createElement('canvas');
       tile.width=W; tile.height=H;
       const ctx=tile.getContext('2d'), frame=ctx.createImageData(W,H);
       for (let i=W; i<pixels.length-W; i++) {
         const col=pixels[i];
-        if (col) frame.data.set(palette[col],4*i);
+        if (col) frame.data.set(paint[col],4*i);
         else if (pixels[i-W] || pixels[i+W] || pixels[i-1] || pixels[i+1] ||
-          (i<oy*W && W>64 && pixels[i-2*W])) frame.data.set(palette.k,4*i);
+          (i<oy*W && W>64 && pixels[i-2*W])) frame.data.set(shadow?ice.w:palette.k,4*i);
       }
       ctx.putImageData(frame,0,0);
       return tile;
@@ -1573,7 +1899,7 @@ const host=(()=>{
   }
   // Изометрия 2:1. Прямой и обратный ракурсы имеют собственную раскладку
   // слоёв, головы и воротника. Западные направления зеркальны восточным.
-  function paintIso(ava, pose, time, back) {
+  function paintIso(ava, pose, time, back, shadow) {
     const {layer,dot,stroke,finish}=brush(64,56,32,47);
     const [dark,cloth,light,rim]=ava?'EFGI':'ABCD';
     const run=pose==='run', jump=pose==='jump', low=pose==='crouch', cheer=pose==='celebrate';
@@ -1767,14 +2093,14 @@ const host=(()=>{
     } else {
       coat(); bib(); ribbon(); scarf(); face();
     }
-    return finish();
+    return finish(shadow);
   }
-  window.drawIsoDog=function(ctx,who,x,y,pose='idle',phase=0,dir='right',scale=1) {
+  window.drawIsoDog=function(ctx,who,x,y,pose='idle',phase=0,dir='right',scale=1,shadow=false) {
     const back=dir==='up'||dir==='left', flip=dir==='left'||dir==='down';
     const count=pose==='run'?16:24;
     const frame=pose==='jump'?round(max(0,min(1,phase))*count):round(((phase%1)+1)%1*count)%count;
-    const key='iso'+who+'|'+pose+'|'+frame+'|'+back;
-    if (!cache.has(key)) cache.set(key,paintIso(who===1,pose,frame/count,back));
+    const key=(shadow?'shade':'iso')+who+'|'+pose+'|'+frame+'|'+back;
+    if (!cache.has(key)) cache.set(key,paintIso(who===1,pose,frame/count,back,shadow));
     ctx.save();
     ctx.imageSmoothingEnabled=false;
     ctx.translate(round(x),round(y));
@@ -2294,6 +2620,117 @@ const host=(()=>{
   };
 })();
 
+// Здесь фон один раз готовится в разрешении игрового поля. Движутся отдельные частицы.
+const clubBackdrops=new Map();
+function prepareVenue(m){
+  if(clubBackdrops.has(m))return clubBackdrops.get(m);
+  const sample=document.createElement('span');
+  sample.className='landscape';sample.dataset.region=hosts[m].slug;
+  document.body.appendChild(sample);
+  const path=getComputedStyle(sample).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
+  sample.remove();
+  const image=new Image(),bg=document.createElement('canvas');
+  bg.width=640;bg.height=360;
+  const brush=bg.getContext('2d');
+  brush.fillStyle=['#412242','#1b6388','#101a42'][m];brush.fillRect(0,0,640,360);
+  clubBackdrops.set(m,bg);
+  image.onload=()=>{
+    brush.drawImage(image,0,0,640,360);
+    const veil=brush.createLinearGradient(0,0,0,360);
+    veil.addColorStop(0,'#130e2c11');veil.addColorStop(.55,m===1?'#16133c82':'#12082a6e');veil.addColorStop(1,'#100b29a1');
+    brush.fillStyle=veil;brush.fillRect(0,0,640,360);
+    const color=hosts[m].color;
+    for(let i=0;i<2;i++){
+      const s=i?1:-1;
+      // Подиум, опоры и декоративные лампы на торцах.
+      for(let u=0;u<288;u++){
+        const x=320+s*u,y=318-(u>>1),drop=12+(u%32<5?7:0);
+        brush.fillStyle='#0b0d20';brush.fillRect(x,y,1,drop+9);
+        brush.fillStyle=['#592956','#145270','#343774'][m];brush.fillRect(x,y,1,drop+6);
+        brush.fillStyle='#160f36';brush.fillRect(x,y+15,1,2);
+        if(u%32<4){brush.fillStyle=hosts[m].color;brush.fillRect(x,y+16,1,4)}
+      }
+      line(brush,320,29,320+s*289,174,ink,6);
+      line(brush,320,29,320+s*289,174,color,2);
+    }
+    if((screen==='meet'||screen==='duel')&&seriesOf(meetIndex)===m)renderMini('mini',clubCourse(meetIndex));
+    if(screen==='preview'&&(context==='meet'||context==='duel')&&seriesOf(meetIndex)===m)renderMini('big',clubCourse(meetIndex),plannedSpot);
+  };
+  image.src=path;
+  return bg;
+}
+// Марка, змей и комета движутся в свободном углу за границами площадки.
+function clubSky(c,r,t,b,m,pulse){
+  const goal=r.level.limitGoal;
+  c.save();
+  if(m===0){
+    const count=3-r.loot.length;
+    for(let i=0;i<count;i++){
+      const x=29+i*24+Math.round(3*Math.cos(t*3+i)),y=104-i*9+Math.round(5*Math.sin(t*2.6+i));
+      line(c,x-19,y+4,x-10,y+2,'#ffd981',2);
+      line(c,x-15,y+8,x-10,y+6,'#fff3bc',1);
+      for(let j=0;j<12;j++){
+        box(c,x-8+j,y-4,1,Math.round(10-j*.8),j<3?'#d5624e':'#ffe0ad');
+        box(c,x-6+j,y-5,1,Math.round(5-j*.38),'#fffdfa');
+      }
+      spark(c,x+8,y-6,3,gold);
+    }
+  }else if(m===1){
+    const lift=clamp(r.best/goal),x=572+Math.round(Math.sin(t*1.7)*16),y=Math.round(117-59*lift+Math.sin(3*t)*4);
+    for(let j=0;j<26;j++){
+      const u=x+Math.sin(.3*j-t*6)*j*.41,v=y+15+j;
+      box(c,u,v,2,2,'#ffeba8');
+      if(j%8===5){box(c,u-3,v,8,3,'#ec4763');box(c,u,v-1,2,4,'#ffd849')}
+    }
+    for(let i=-14;i<16;i++){
+      const w=Math.round((i<0?14+i:16-i)*.82);
+      box(c,x-w-2,y+i-1,2*w+4,3,ink);
+    }
+    for(let i=-14;i<16;i++){
+      const w=Math.round((i<0?14+i:16-i)*.82);
+      box(c,x-w,y+i,2*w,2,i<0?'#ff4061':'#d42450');
+      box(c,x-w,y+i,w,2,i<0?'#ffdc79':'#ff6b51');
+    }
+    line(c,x-11,y-1,x+11,y-1,'#ffe5ae',2);
+    if(lift===1)spark(c,x+15,y-7,Math.round(4+3*pulse),'#fff4a0');
+  }else if(!r.practice&&b<goal){
+    const f=clamp(b/goal),x=146-103*f,y=48+66*f;
+    for(let i=34;i>0;i--){
+      c.globalAlpha=(1-i/35)*.84;
+      box(c,x+i,y-i*.53-3,3,6,'#9e93ff');
+      box(c,x+i,y-i*.53,4,2,'#b5ffff');
+    }
+    c.globalAlpha=1;
+    spark(c,x,y,Math.round(7+3*pulse),goal-b<4?'#ffb35f':'#88ffdd');
+  }
+  c.restore();
+}
+function drawVenue(ctx,l,t,b,calm,r){
+  const m=seriesOf(l.meet);
+  ctx.drawImage(prepareVenue(m),0,0);
+  if(calm)return;
+  ctx.save();
+  const pulse=Math.max(0,1-3.5*frac(b));
+  if(!r.practice&&r.pacer==null)clubSky(ctx,r,t,b,m,pulse);
+  for(let i=0;i<42;i++){
+    const x=(i*239+Math.floor(t*(m===1?13:3))+(m===2?Math.floor(9*Math.sin(i+t)):0))%640;
+    const y=(807+i*83-(t*(5+i%6))%360)%360;
+    ctx.globalAlpha=.37+.26*Math.sin(i+t*2.2)+pulse*.31;
+    ctx.fillStyle=i%3?hosts[m].color:white;
+    ctx.fillRect(x,Math.round(y),m===1?5:2,2);
+    if(m===2&&i%5===1)ctx.fillRect(x,Math.round(y)-1,1,4);
+  }
+  for(let i=0;i<9;i++){
+    const u=32*i+2;
+    for(const s of [-1,1]){
+      const x=320+s*u,y=319-(u>>1)+16;
+      ctx.globalAlpha=.34+.55*pulse;
+      box(ctx,x-3,y,6,2,hosts[m].color);
+    }
+  }
+  ctx.restore();
+}
+
 </script>
 <script>
 'use strict';
@@ -2306,11 +2743,11 @@ const names={J:'Барьер',B:'Сдвоенный барьер',H:'Стенк�
 const cues={J:'Бар!',B:'Бар!',T:'Низ!',W:'Трр!',A:'Гора!',D:'Бум-бум!'};
 function handling(r,ob,hold){
   if(hold)return hold;
-  if(!ob)return r.lamps.length?'Осталось зажечь '+r.lamps.length:'Вперёд на финиш!';
+  if(!ob)return r.lamps.length?'Осталось зажечь '+r.lamps.length:'Войди в светящееся кольцо';
   const k=ob.type;
   if(r.part){
     if(k==='W')return r.part===6?'До последней стойки!':'Держи ритм до выхода';
-    if(k==='S')return r.part===1?'За ось, потом выдержка':'«Да!» · сход';
+    if(k==='S')return r.part===1?'Ещё шаг за ось':'«Да!» Вперёд через зону';
     if(r.part===ob.tiles.length){
       const next=r.level.obstacles[r.idx+1],to=next?.entry||r.level.end;
       const forward=same(ob.exit,to)?next?.dir===ob.dir:toDir(ob.exit,to)===ob.dir;
@@ -2319,15 +2756,17 @@ function handling(r,ob,hold){
     return k==='A'?'Через конёк к зоне':'Веди до зоны схода';
   }
   if(!same(r.pos,ob.entry)){
+    if(r.level.drill&&r.level.id==='d0')return 'Шаг на золотую клетку';
     if(ob.gate)return 'Заход на золотой сигнал';
     if(k==='W')return 'Первая стойка слева';
-    if(k==='T')return 'Вход со стороны номера';
+    if(k==='T')return 'К золотой клетке у входа';
     if(k==='S')return 'На входную зону';
     if(k==='O'||k==='B'||k==='L')return 'Прямой заход';
     return 'Заход со стороны номера';
   }
+  if(r.level.id==='d0')return '«Бар!» · прыжок';
   if(cues[k])return '«'+cues[k]+'»';
-  if(k==='S')return 'Качели · на зону';
+  if(k==='S')return 'Шаг на входную зону';
   if(k==='O')return 'Через центр шины';
   if(k==='L')return 'Прямо через все секции';
   return 'Прямо между стойками';
@@ -2493,7 +2932,7 @@ function count(r,key){r.counts[key]=(r.counts[key]||0)+1}
 function move(r,dir){
   if(r.win||r.fail||r.beat<-.34)return;
   const beat=Math.round(r.beat),off=Math.abs(r.beat-beat)*r.period;
-  if(beat<=r.last)return;
+  if(beat<=r.last||(!r.practice&&r.level.meet!=null&&beat>=r.limit))return;
   if(!r.practice&&off>Math.min(.185,r.period*(r.level.encore ? .31 : .38))){
     if(r.beat-(r.missed??-5)>.22){
       message(r,r.beat<beat?'Слишком рано':'Чуть позже бита','#ffad94');
@@ -2561,14 +3000,18 @@ function move(r,dir){
   }
   const perfect=!mistake&&off<=.082;
   if(beat>r.prev+1&&beat!==r.pivot+2&&!delay)r.combo=0;
+  if(!r.combo)r.chain=0;
+  if(finish&&!mistake)r.chain++;
   r.prev=beat;r.combo++;r.steps++;
-  r.best=Math.max(r.best,r.combo);if(perfect)r.perfect++;
+  if(!mistake)r.best=Math.max(r.best,r.combo);
+  if(perfect)r.perfect++;
   r.anim={from:r.pos,to:q,via,t:r.beat,style,part:stepPart,ob:finish||r.part?ob:null};
   r.trail.push({p:r.pos,t:r.beat});r.pos=q;
   const got=r.loot.findIndex(p=>same(p,q)),lit=r.lamps.findIndex(p=>same(p,q));
-  const boost=1+Math.min(3,Math.floor(r.combo/5));
+  // В клубе множитель растёт за препятствия в связке. Лишние шаги очков не приносят.
+  const boost=1+Math.min(3,Math.floor(r.level.meet!=null?r.chain/2:r.combo/5));
   if(got>=0){
-    r.loot.splice(got,1);r.score+=300;burst(r,q,'#ffca4c');message(r,'Косточка +300');sound(r,'star');
+    r.loot.splice(got,1);r.score+=300;burst(r,q,'#ffca4c');message(r,r.level.meet<8?'Письмо +300':'Косточка +300');sound(r,'star');
   }
   if(lit>=0){
     r.lamps.splice(lit,1);count(r,'lights');r.score+=250;burst(r,q,'#ff93ab');message(r,'Фонари '+(2-r.lamps.length)+'/2','#ffb7c3');sound(r,'star');
@@ -2608,7 +3051,8 @@ function advance(r){
 function tally(r){
   const hit=r.perfect/Math.max(1,r.steps);
   const stars=r.win?1+Number(!r.penalty)+Number(!r.loot.length):0;
-  return {hit,stars,points:Math.max(0,r.score+Math.max(0,r.limit-Math.ceil(r.doneAt??r.beat))*10-r.penalty*20)};
+  const at=r.doneAt??r.beat,used=r.level.meet!=null?Math.round(at)+1:Math.ceil(at);
+  return {hit,stars,points:Math.max(0,r.score+Math.max(0,r.limit-used)*10-r.penalty*20)};
 }
 
 </script>
@@ -2801,6 +3245,21 @@ const pages=p=>regions.filter((z,i)=>p.results[i*8+7]).length;
 const regional=(p,ch)=>Array.from({length:8},(_,n)=>p.results[8*ch+n]);
 const jewels=(p,ch)=>regional(p,ch).reduce((sum,m)=>sum+starCount(m),0);
 const allStars=p=>regions.reduce((n,z,i)=>n+jewels(p,i),0);
+const crownStars=(p,ch)=>Object.entries(p.crowns).reduce((sum,[id,m])=>
+  sum+(ch==null||Math.floor(Number(id)/8)===ch?starCount(m):0),0);
+const crowned=p=>Object.keys(p.crowns).length===48;
+function nextEncore(p,id=-1){
+  // После кубка можно начать с любой карты. Кнопка продолжения пропускает пройденные этапы.
+  for(let i=1;i<=48;i++){
+    const n=(id+i)%48;
+    if(!p.crowns[n])return n;
+  }
+  for(let i=1;i<=48;i++){
+    const n=(id+i)%48;
+    if(starCount(p.crowns[n])<3)return n;
+  }
+  return id<0?0:id;
+}
 function available(p,id){
   if(id<0||id>=48)return false;
   const offset=id-id%8,n=id%8,m=p.results;
@@ -2887,7 +3346,10 @@ const kerchiefs=[
   ['Волна',120,7,'173c9d 2372ec 68daff e9fdff'],
   ['Персик',135,9,'a83b36 ef6550 ffa560 ffeac7'],
   ['Полярная ночь',160,11,'38288e 8757df 31e1e5 c9ffff'],
-  ['Золотой кубок',0,1,'8d481f f28a26 ffe672 fffff2']
+  ['Золотой кубок',0,1,'8d481f f28a26 ffe672 fffff2'],
+  ['Закат',0,1,'801957 e54662 ffad54 fff19a'],
+  ['Бриз',0,1,'006890 04bccc 80f5da fff5cf'],
+  ['Сияние',0,1,'5143ca 9184fb 68ffdb f8fffc']
 ];
 function canWear(p,i){
   return p.owned.includes(i)||(i===8&&pages(p)===6);
@@ -2896,7 +3358,7 @@ function dress(p,who,i){
   if(!kerchiefs[i])return false;
   if(!canWear(p,i)){
     const [,cost,level]=kerchiefs[i];
-    if(i===8||p.coins<cost||rank(p).lvl<level)return false;
+    if(i>=8||p.coins<cost||rank(p).lvl<level)return false;
     p.coins-=cost;p.owned.push(i);
   }
   p.wear[who]=i;return true;
@@ -2927,9 +3389,10 @@ function earn(p,id,summary,encore=false){
   const xp=15*routesPerStage[id%8]+stars*35+(old?0:last?180:60);
   const coins=stars*5+(old?0:last?45:10);
   p.xp+=xp;p.coins+=coins;
-  if(!encore)p.focus=onward(p,id);
+  if(encore)p.encoreFocus=nextEncore(p,id);
+  else p.focus=onward(p,id);
   return {xp,coins,stars,before,after:rank(p).lvl,first:!old,record:points>(old?.points||0),
-    unlocked:quests(p,ch).filter((q,i)=>q.ready&&!ready[i]),next:p.focus};
+    unlocked:quests(p,ch).filter((q,i)=>q.ready&&!ready[i]),next:encore?p.encoreFocus:p.focus};
 }
 
 </script>
@@ -3020,6 +3483,15 @@ function rock(c,x,y,theme){
   diamond(c,x,y-12,15,p[0]);
   for(let i=-1;i<=1;i++)crystal(c,x+i*8,y-9+(i===0?0:3),5,i===0?21:12,[p[4],p[5],white]);
   box(c,x-17,y-9,4,6,p[3]);box(c,x-14,y-6,2,6,p[3]);
+}
+function letter(c,x,y,t){
+  oval(c,x,y+1,10,3,'#06092366');
+  y-=Math.round(2*Math.sin(t*4+x));
+  box(c,x-12,y-16,24,17,ink);box(c,x-10,y-14,20,13,'#ffb743');
+  box(c,x-10,y-14,20,10,'#fff0bf');
+  line(c,x-10,y-14,x,y-7,'#9e402a',2);line(c,x,y-7,x+10,y-14,'#9e402a',2);
+  box(c,x-3,y-10,6,6,'#e23450');box(c,x-1,y-9,3,2,'#ff7883');
+  if(Math.sin(t*4+x)>.32)spark(c,x+9,y-15,3,gold);
 }
 function treat(c,x,y,t){
   y-=Math.round(3*Math.sin(t*4+x));
@@ -3171,7 +3643,7 @@ function athleteXY(r){
   const o=r.level.obstacles[r.idx];
   return o?.type==='W'&&r.part?weavePoint(o,r.part):project(r.pos);
 }
-function avatar(c,r,who,b,calm) {
+function avatar(c,r,who,b,calm,shadow=false) {
   const m=r.anim,weaving=m?.style==='weave',u=m?clamp((b-m.t)/(weaving?.97:.68)):1;
   const [x,y]=project(r.pos),[a,d]=m?project(m.from):[x,y];
   const jump=m?.style==='jump',tunnel=m?.style==='tunnel',f=u*u*(3-2*u);
@@ -3189,7 +3661,7 @@ function avatar(c,r,who,b,calm) {
   if(tunnel&&u>.14&&u<.89){spark(c,px,py-33,5,gold);return}
   oval(c,px,py-h+2,17,6,'#0b0b246b');
   const pose=u<1?(jump?'jump':tunnel?'crouch':'run'):r.win?'celebrate':'idle';
-  drawIsoDog(c,who,px,py+6-h-lift*4*u*(1-u)-(calm?0:2*(1-frac(b))**4),pose,u<1?u:frac(b*.5),weaving?m.ob.dir:r.dir,r.portrait?1.16:1);
+  drawIsoDog(c,who,px,py+6-h-lift*4*u*(1-u)-(calm?0:2*(1-frac(b))**4),pose,u<1?u:frac(b*.5),weaving?m.ob.dir:r.dir,shadow?1:r.portrait?1.16:1,shadow);
 }
 function portal(c,x,y,on,t){
   for(let i=0;i<5;i++) {
@@ -3200,7 +3672,18 @@ function portal(c,x,y,on,t){
     const a=i*.628+t*2;
     box(c,x+Math.cos(a)*17,y+Math.sin(a)*6-6,3,2,on?white:'#b099ff');
   }
-  if(on)spark(c,x,y-17+Math.sin(t*4)*3,6,gold);
+  if(on){
+    const hover=Math.round(2*Math.sin(t*4));
+    for(let i=0;i<18;i++){
+      const a=i*Math.PI/9,dx=Math.round(Math.cos(a)*24),dy=Math.round(Math.sin(a)*10);
+      box(c,x+dx-2,y+dy-5,4,3,i%3?'#79ffdf':white);
+    }
+    const u=y-38+hover;
+    box(c,x-7,u+1,4,22,ink);box(c,x-6,u+2,2,19,white);
+    box(c,x-5,u,21,16,ink);
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(c,x-3+4*i,u+2+j*4,4,4,(i+j)%2?'#fcffed':'#264155');
+    spark(c,x-13,y-11+hover,4,gold);
+  }
   else {box(c,x-4,y-17,8,8,ink);box(c,x-2,y-15,4,5,'#b8abea');box(c,x-6,y-12,12,8,ink);box(c,x-4,y-11,8,5,'#c8b7ef');box(c,x-1,y-10,2,3,ink)}
 }
 
@@ -3235,33 +3718,55 @@ function markTile(c,p,r,t){
     if(lit)spark(c,x+7,u-9,4,gold);
   }
 }
-function shadowDog(c,r,b){
+function shadowDog(c,r,b,calm){
   const g=r.ghost;
-  if(!g||b<0||r.practice)return;
+  if(!g||b<0||r.practice||r.pacer!=null&&b>=g.length-1)return;
   const i=clamp(Math.floor(b),0,g.length-2),a=g[i],d=g[i+1];
   const [x,y]=project(a.pos),[u,v]=project(d.pos),f=clamp((b-i)*1.42);
-  const dx=same(d.pos,r.pos)?-14:0,px=x+(u-x)*f+dx,py=y+(v-y)*f+1;
+  const px=x+(u-x)*f,py=y+(v-y)*f;
   c.save();
-  c.globalAlpha=.48;oval(c,px,py-1,15,5,'#96baff');
-  drawIsoDog(c,1,px,py-3,'run',f,d.dir,.92);
-  c.globalAlpha=.95;spark(c,px,py-34,4,'#94c9ff');c.restore();
+  if(r.pacer!=null){
+    // На синхронном ходе силуэты идут рядом, голубая дорожка остаётся на подлинных клетках.
+    const together=same(r.pos,d.pos);
+    const side=px<90?1:-1;
+    const offset=together?side*43:0;
+    if(!calm)for(let k=2;k<=4;k++){
+      const p=g[Math.max(0,i+1-k)].pos,[sx,sy]=project(p);
+      c.globalAlpha=.98-(k-2)*.27;
+      if(!same(p,d.pos))spark(c,sx,sy-4,7-k,'#7edfff');
+    }
+    if(together){c.globalAlpha=.85;line(c,px,py,px+offset,py-5,'#7af6fa',2)}
+    c.translate(offset,together?-5:0);
+    c.globalAlpha=.81;
+    d.beat=b;
+    avatar(c,d,r.pacer,b,calm,true);
+    c.globalAlpha=.96;
+    const sy=Math.max(13,py-41);
+    diamond(c,px,sy,8,ink);diamond(c,px,sy,6,'#66e7ff');box(c,px-2,sy-1,4,2,'#e4ffff');
+  }else{
+    const dx=same(d.pos,r.pos)?-14:0;
+    c.globalAlpha=.48;oval(c,px+dx,py,15,5,'#96baff');
+    drawIsoDog(c,1,px+dx,py-2,same(a.pos,d.pos)?'idle':'run',f,d.dir,.92);
+    c.globalAlpha=.95;spark(c,px+dx,py-33,4,'#94c9ff');
+  }
+  c.restore();
 }
 function numberPlate(c,h,x,y,num,active,large,crown){
-  const w=large?12:9,st=large?11:8,col=active?gold:'#bebbed';
+  const w=large?active?15:13:9,st=large?active?13:11:8,col=active?gold:'#bebbed';
   box(c,x-w-1,y-st-1,w*2+2,st*2+2,ink);
   box(c,x-w+1,y-st+1,w*2-2,st*2-2,col);
   box(c,x-w+1,y-st+1,w*2-2,2,active?white:'#dddeff');
   box(c,x-w+1,y+st-2,w*2-2,2,active?'#fa8733':'#827baa');
   if(active)diamond(c,x,y+st+1,6,gold);
   if(crown){box(c,x-7,y-st-5,14,4,ink);box(c,x-6,y-st-4,12,3,crown)}
-  label(h,num,x,y+.5,large?15:11,ink);
+  label(h,num,x,y+.5,large?active?20:17:11,ink);
 }
 // Ближайший снаряд и напарница всегда видны поверх декораций.
 function showRace(c,h,r,who,t,calm,guide=true){
   const l=r.level,b=r.beat,theme=l.theme,ob=l.obstacles[r.idx],dest=target(r);
   const beat=Math.max(r.last+1,Math.round(b)),hold=waiting(r,beat);
   const open=!(beat&1),route=guide?hint(r):[],dir=route.length?toDir(r.pos,route[0]):null;
-  drawDungeon(c,theme,t,b,calm);
+  if(l.meet!=null)drawVenue(c,l,t,b,calm,r);else drawDungeon(c,theme,t,b,calm);
   if(calm)t=0;
   const pulse=calm?.25:(1-frac(b+.08))**4;
   for(let i=0;i<=16;i++)for(let j=0;j<=8;j++){
@@ -3272,7 +3777,6 @@ function showRace(c,h,r,who,t,calm,guide=true){
       diamond(c,x,y,30,'#73ffee');diamond(c,x,y,26,'#207887');
     }else if(same(p,dest)){
       diamond(c,x,y,30,gold);diamond(c,x,y,26,'#9f5128');
-      if(ob&&!same(shift(r.pos,dir||'up'),p))chevron(c,x,y,ob.dir,white);
     }else if(guide&&route.some(q=>same(p,q))){
       diamond(c,x,y,28,'#ffdd612e');diamond(c,x,y,7,'#ffe694');
     }
@@ -3280,16 +3784,18 @@ function showRace(c,h,r,who,t,calm,guide=true){
   }
   if(r.ribbon)for(const {p,t:time} of r.trail){
     const [x,y]=project(p);
-    c.globalAlpha=clamp(1-(b-time)/3);spark(c,x,y-2,5,r.ribbon);c.globalAlpha=1;
+    c.globalAlpha=clamp(1-(b-time)/3);spark(c,x,y-2,5,r.ribbon==='rainbow'?regions[Math.abs(Math.round(time))%6].color:r.ribbon);c.globalAlpha=1;
   }
   if(l.rule!=='gate')for(const m of l.marks||[])markTile(c,m,r,t);
-  portal(c,...project(l.end),!ob&&!r.lamps.length,t);
+  if(ob||r.lamps.length)portal(c,...project(l.end),false,t);
   for(const p of l.rocks)rock(c,...project(p),theme);
   for(const o of l.obstacles){
     if(o.num<=r.idx)c.globalAlpha=.48;
     apparatus(c,o,r,t);c.globalAlpha=1;
   }
-  for(const p of r.loot)treat(c,...project(p),t);
+  for(const p of r.loot)(l.meet<8?letter:treat)(c,...project(p),t);
+  if(!ob&&!r.lamps.length)portal(c,...project(l.end),true,t);
+  shadowDog(c,r,b,calm);
   const [xx,yy]=athleteXY(r),used=[];
   for(const o of l.obstacles){
     if(o.num<=r.idx)continue;
@@ -3315,7 +3821,11 @@ function showRace(c,h,r,who,t,calm,guide=true){
     }
     numberPlate(c,h,nx,ny,o.num,active,large,o.gate?(open?gold:'#fd4763'):null);
   }
-  shadowDog(c,r,b);
+  if(guide&&ob&&!r.part&&!same(ob.entry,r.pos)){
+    const [x,y]=project(ob.entry);
+    chevron(c,x,y,ob.dir,ink,1.42);
+    chevron(c,x,y-1,ob.dir,white,1.08);
+  }
   avatar(c,r,who,b,calm);
   if(dir&&guide&&!r.win&&!hold){
     const [dx,dy]=vectors[dir],a=xx+(dx-dy)*32,d=yy+(dx+dy)*16,v=1+pulse*.19;
@@ -3326,7 +3836,7 @@ function showRace(c,h,r,who,t,calm,guide=true){
     const [x,y]=project(p.p),u=b-p.t;
     spark(c,x+p.vx*u,y-15-u*p.vy+16*u*u,Math.round(4*(1-u)),p.color);
   }
-  if(r.flash&&b-r.flash.at<.92){
+  if(!r.portrait&&r.flash&&b-r.flash.at<.92){
     const u=b-r.flash.at;
     h.globalAlpha=clamp((.92-u)*4);
     const size=r.portrait?18:12,margin=Math.max(95,Math.min(230,r.flash.text.length*size*.32+8));
@@ -3334,6 +3844,439 @@ function showRace(c,h,r,who,t,calm,guide=true){
     h.globalAlpha=1;
   }
   return {dir,hold,pulse};
+}
+
+</script>
+<script>
+'use strict';
+// Короткие связки позволяют отработать один навык без лимита времени.
+const drills=[
+  ['Первый барьер','17','J27R J57R','76','27 47 77',
+   'Нажми, когда ромбы сойдутся у лапки. С золотой клетки нажми в сторону барьера ещё раз, чтобы прыгнуть.',
+   'Два барьера по прямой. После приземления поверни к финишному флажку.'],
+  ['Выход из туннеля','16','J26R T46U J43R','73','46 43 63',
+   '«Низ!» — команда на туннель. Нажми стрелку в сторону входа. Перед выходом посмотри, с какой стороны следующий барьер.',
+   'Один шаг на весь туннель. Поворот к барьеру начинай сразу после выхода.'],
+  ['Горка и бум','18','A17U D24R','74','14 24 64',
+   'На горке пройди через конёк. На буме сохрани прямую. Веди собаку до конца каждого сходного трапа через жёлтую зону.',
+   'При сходе с горки и бума важно задеть зону хотя бы частью лапы.'],
+  ['Качели','15','S25R','75','25 55 65',
+   'После оси остановись на один удар. Дождись, когда доска коснётся земли. На «Да!» веди собаку через зону схода.',
+   'До касания земли подожди один удар. Ранний сход приносит пять штрафных баллов.'],
+  ['Слалом','38','W37U','53','37 45 43',
+   'Первая стойка слева от собаки. Веди её между стойками до конца. При ошибке вернись в пропущенный створ.',
+   'В настоящем слаломе 12 стоек. В игре несколько створов можно пройти за один шаг.'],
+  ['Прыжковая связка','16','O26R L56U B54U','42','46 54 52',
+   'Шина, прыжок в длину и сдвоенный барьер. На каждый заходи по прямой со стороны номера. Нажимай один раз на прыжок.',
+   'Для прыжка через центр шины и в длину заранее выровняй собаку по линии захода.']
+];
+let drill=0;
+function classCourse(i){
+  const [name,start,items,finish,food]=drills[i];
+  const l=levelFrom([name,100+i*3,start,items,finish,'00 08 78 81',food],0);
+  l.theme=[0,2,0,1,4,3][i];l.id='d'+i;l.drill=true;
+  return l;
+}
+function school(i=drill){
+  context='school';tour=null;relay=null;encore=false;practice=true;drill=i;
+  const l=classCourse(i),done=progress.skills||[];
+  display('school',header('Школа аджилити','home',btn('guide',icon('book')+'Правила','bookLink'))+
+    `<div class="classRoom">
+      <div class="blackboard sheet"><canvas width="768" height="432" id="mini"></canvas>
+      <div class="classIndex">${drills.map(([name],j)=>btn('drill'+j,done.includes(j)?icon('check'):two(j+1),j===i?'cyan':done.includes(j)?'mint':'',name)).join('')}</div></div>
+      <div class="lessonCard sheet"><div class="subhead">${face(3+who)}<div><small>УРОК ${i+1} / ${drills.length}</small><h2>${l.name}</h2></div></div>
+      <p>${drills[i][5]}</p>
+      <small>Без таймера · Можно пропускать удары</small>
+      ${btn('tryDrill',icon('play')+'Попробовать на поле','gold')}
+      ${btn('travel',icon('cup')+'К путешествию','journeyLink')}</div>
+    </div>`,'forest');
+  renderMini('mini',l,0);
+}
+function startDrill(){
+  practice=true;tour=null;relay=null;context='school';encore=false;start();
+}
+function classFinish(){
+  const clean=!r.penalty;
+  const skills=progress.skills??=[];
+  if(clean&&!skills.includes(drill)){skills.push(drill);store()}
+  let tip=drills[drill][6];
+  if(!clean)tip=(r.incident||'Попробуй ещё раз')+'. '+tip;
+  const next=drill+1<drills.length;
+  modal('result',`
+    <div class="subhead">${face(3+who)}<div><small class="mint">${drills[drill][0]}</small><h2>${clean?'Чисто!':'Попробуем ещё?'}</h2></div></div>
+    <p>${tip}</p>
+    <div class="resultsGrid"><span><small>Шаги</small>${r.steps}</span><span><small>В такт</small>${r.perfect}</span><span><small>Штраф</small>${r.penalty}</span><span><small>Уроки</small>${skills.length}/6</span></div>
+    ${btn(clean?'travel':'tryDrill',clean?'К путешествию':'Повторить урок','gold')}
+    ${row(btn('classList','Уроки')+(next?btn('nextDrill','Следующий'):clean?btn('tryDrill','Повторить'):''))}
+    `,'resultSheet');
+}
+
+</script>
+<script>
+'use strict';
+// Три серии коротких стартов. Трассы открываются внутри серии, в любую можно войти в первый день.
+const hosts=[
+  {slug:'roofs',title:'Ночная почта',song:'Бой часов',mark:'Письмо',color:'#ffd084',cloth:'Закат',
+    intro:'Я сложил письма в самолётики. Теперь ловите их над городом! Соберите три письма за один забег.',
+    notes:[
+      'Смотри, на черепице мои следы! За вторым барьером поверни к шине.',
+      'Я обронил конверт за сдвоенным барьером. До поворота к барьеру № 4 сделай крюк.',
+      'Письмо на скате справа от входа в туннель. Загляни туда до команды «Низ!».',
+      'Ухо торчит из конверта? Я рисовал свой портрет. Проверь карман у туннеля.',
+      'Я сверху вижу письмо на соседней крыше. После стенки ищи его рядом со входом в шину.',
+      'Ветер утащил письмо за туннель. Не забудь вернуться на прямую перед стенкой.',
+      'До полуночи успеем! Начни со сдвоенного барьера и береги последнее письмо до боя часов.'
+    ],
+    ending:'Хлоя принесла мне конверт со следом лапы. Открыл, а внутри мой же почерк. «Микс, пора домой, ужин!»',
+    goal:'Собери все три письма',reward:'Письма доставлены'},
+  {slug:'dunes',title:'Бегущий по волнам',song:'Южный ветер',mark:'Змей',color:'#79f5ec',cloth:'Бриз',
+    intro:'Ветер дует ровно в спину. Держите серию шагов, и мой красный змей поднимется выше маяка!',
+    notes:[
+      'Мой змей качнулся! На качелях пропусти удар после оси. Серия сохранится.',
+      'У причала скользко. На буме держи прямую и захвати зону на сходе.',
+      'Одна звезда на песке, другая в небе. С горки веди на стенку, а после качелей ищи шину.',
+      'Смотри, как змей петляет! В слаломе не пропусти ни одного поворота.',
+      'Узкая коса уходит в море. После бума сразу готовь заход на сдвоенный барьер.',
+      'Волна накрыла следы. На качелях дождись «Да!», а перед горкой проверь поворот.',
+      'Маяк внизу, мы выше! Свяжи слалом с горкой и сохрани серию на качелях.'
+    ],
+    ending:'Эйва вдруг остановилась у самой воды. Её змей висел в небе, а второй плыл по волнам. Попробуй пойми, за каким бежать!',
+    goal:'Серия ×',reward:'Змей взлетел'},
+  {slug:'aurora',title:'Хвост кометы',song:'По созвездиям',mark:'Комета',color:'#a4f7c4',cloth:'Сияние',
+    intro:'Я засекла время по звёздам. Успейте к флажку за указанное число ударов. За косточками можно вернуться.',
+    notes:[
+      'Видишь ковш над лодочной станцией? На первую прямую выходи к прыжку в длину.',
+      'Побежали наперегонки с отражением! После первого туннеля поднимайся на бум.',
+      'Видно северное сияние! Дай качелям опуститься. Для этого удара есть запас.',
+      'Спутник моргнул. Успеем подобрать косточку в стороне от маршрута или пойдём на время?',
+      'Смотри, как радуга из звёзд огибает берег! Пройди связку из туннеля и качелей.',
+      'До причала два поворота. Выдержи паузу на качелях и не срезай зону схода на горке.',
+      'Вот и комета! Держи ритм от стенки до слалома. На качелях у нас один удар на ожидание.'
+    ],
+    ending:'Мы сели на причале, и комета чиркнула по озеру. «Я тоже так умею!» — решила Хлоя и прыгнула в воду.',
+    goal:'Финиш за ',reward:'Комета поймана'}
+];
+// Название, темп, старт, снаряды, финиш, закрытые клетки, предметы, цель серии или времени.
+const clubPlans=[
+  ['Первый конверт',90,'16','J26R T56U H53L','32','02 11 38 65 70 78','46 53 33',3],
+  ['Скат крыши',94,'10','J11D J14D O26R T56U J53U','41','32 72 35 07 48 85','13 46 53',3],
+  ['Письмо в окошко',98,'76','T75L O45U B43L J23U L31R','62','16 25 08 74 38 88 81','45 13 51',3],
+  ['Пятый этаж',103,'07','H17R L47R J67U T64U J51L J31D','34','44 26 08 35 00 11 76 83','37 74 31',3],
+  ['Через весь квартал',106,'21','O31R B51D T54L J24D L26R H56R','75','01 12 83 61 35 08 78','51 14 46',3],
+  ['Секрет чердака',108,'17','W17U H33R O63D L66L T36U','22','11 32 71 47 87 55 85','23 73 46',3],
+  ['Флюгер',114,'70','J71D J73L O43L T23D H26R L56R J76U','55','02 12 44 31 18 68 84','53 16 74',3],
+  ['Полночный звон',118,'27','B27U T25U O32R H72D W74L J35D J37R','57','00 11 56 48 71 88 08','22 74 37',3],
+
+  ['Пенные брызги',94,'07','J17R A37U J44R T64U','51','01 12 46 65 87 80','37 44 61',5],
+  ['Полёт змея',100,'20','S21D J24R T54D J57R O77U','74','10 06 38 47 62 82 36','24 57 87',7],
+  ['Мост к причалу',104,'77','D67L J27U O24U T32R H62D','65','11 08 31 34 81 86','27 22 64',8],
+  ['Морская звезда',108,'01','J11R A31D H34R S54U O61R J73D','65','02 07 26 38 46 83 68','31 34 81',8],
+  ['Ловим ветер',111,'71','T61L W32D J37R S57U L64U','52','14 17 44 82 48 86 00','32 37 54',10],
+  ['Песчаная коса',115,'18','J17U D15R B55U H52L A32L T36R J66U','75','20 48 07 04 61 83 58','15 53 36',11],
+  ['Встречная волна',119,'10','O11D J13D S15R J46D T48R A77U D64U','51','81 00 03 36 73 22 67','13 45 74',12],
+  ['За маяком',124,'78','J77U W65L A24U O31R S61D H64R T67L J17U','04','08 18 46 03 38 02 72','24 51 67',14],
+
+  ['Фонарик у воды',98,'16','J26R T46R J75U O63L','33','00 28 62 80 87 55','46 76 43',14],
+  ['Большая Медведица',104,'81','L71L T41D B44L O25D H37R','66','01 35 46 70 78 14','51 44 27',17],
+  ['Через озеро',109,'12','J13D T15R D45U O41R J61D T73D','65','08 28 53 84 78 37','15 41 76',19],
+  ['Зелёный луч',114,'28','O27U H25R S55U J62R J83D A75D','67','14 01 31 44 58 87','25 52 85',22],
+  ['Далёкий спутник',118,'10','J11D W14R D66L H27R T57R O86U','83','22 07 81 73 38 76 32','33 26 57',32],
+  ['Северная дуга',122,'80','B71D A73L J43U T31L S02D J05D H16R','45','12 66 78 85 47 25','73 01 07',25],
+  ['Звёздный причал',128,'08','J17R S47U T44L J13U D21R O61D A63D J67L','35','48 82 03 25 87 28 78','37 14 61',29],
+  ['За хвостом кометы',132,'07','H07R W37U T43R J73U O61L S41L J12D L14D B18R','48','88 58 02 62 81 75 57','37 73 41',28]
+];
+const seriesOf=i=>Math.floor(i/8);
+function clubCourse(i){
+  const track=clubPlans[i],m=seriesOf(i),l=levelFrom(track,0);
+  l.id='c'+i;l.meet=i;l.theme=[4,2,5][m];l.song=7+m;l.limitGoal=track[7];l.rule='plain';
+  return l;
+}
+const clubOpen=(p,i)=>!!clubPlans[i]&&(!(i%8)||!!p.club?.[i-1]);
+const clubMedals=(p,m)=>clubPlans.reduce((n,_,i)=>n+(seriesOf(i)===m&&p.club?.[i]?.badge?1:0),0);
+function clubGoal(i){
+  const m=seriesOf(i),g=clubPlans[i][7];
+  return hosts[m].goal+(m===0?'':g+(m===1?'':' уд.'));
+}
+function rewardClub(p,i,s,beats,trace){
+  const m=seriesOf(i),goal=clubPlans[i][7],before=rank(p).lvl;
+  const badge=m===0?s.treats:m===1?s.best>=goal:beats<=goal;
+  const bag=p.club??={},old=bag[i],bestTime=s.clean&&(!old?.time||beats<old.time);
+  const entry=bag[i]={points:Math.max(old?.points||0,s.points),clean:s.clean||!!old?.clean,
+    treats:s.treats||!!old?.treats,badge:badge||!!old?.badge,best:Math.max(old?.best||0,s.best),
+    time:bestTime?beats:old?.time,trace:bestTime?trace:old?.trace};
+  const newBadge=badge&&!old?.badge,first=!old,bump=starCount(entry)-starCount(old);
+  const coins=5*bump+(newBadge?15:0)+(first?10:0),xp=5+bump*30+(newBadge?30:0);
+  p.coins+=coins;p.xp+=xp;
+  const gift=9+m,won=clubMedals(p,m)>=6&&!p.owned.includes(gift);
+  if(won)p.owned.push(gift);
+  return {before,after:rank(p).lvl,badge,newBadge,won,bestTime,xp,coins,first,entry,prior:old?.time};
+}
+
+function dayTitle(d=new Date()){
+  return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+}
+function dayPrize(p,id){
+  const days=p.days||[],taken=days.includes(id);
+  const bonus=(days.length+(taken?0:1))%5===0;
+  return {taken,bonus,xp:bonus?150:60,coins:bonus?75:25};
+}
+function earnDay(p,id){
+  const prize=dayPrize(p,id);
+  if(prize.taken)return null;
+  const prior=rank(p).lvl;
+  (p.days??=[]).push(id);p.coins+=prize.coins;p.xp+=prize.xp;
+  return {...prize,before:prior,after:rank(p).lvl};
+}
+function clubSummary(p,m){
+  const offset=m*8,stages=clubPlans.slice(offset,offset+8).map((v,k)=>p.club?.[offset+k]);
+  let first=stages.findIndex(v=>!v);
+  if(first<0)first=stages.findIndex(v=>!v.badge);
+  if(first<0)first=stages.findIndex(v=>starCount(v)<3);
+  return {next:offset+(first<0?7:first),count:stages.filter(Boolean).length,
+    stars:stages.reduce((n,v)=>n+starCount(v),0),medals:clubMedals(p,m)};
+}
+function recordTrace(r,who){
+  if(r.level.meet==null||r.practice||r.steps===r.trace?.length)return;
+  if(!r.steps)return;
+  (r.trace??=[]).push([Math.max(0,Math.round(r.beat)),key(r.pos),dirs.indexOf(r.dir),who]);
+}
+function bestRun(l,trace){
+  if(!trace?.length)return null;
+  // Тень повторяет прыжки и движение по снарядам с той же физикой.
+  const race=course(l);race.silent=true;
+  const frames=[{pos:l.start,dir:l.obstacles[0].dir,idx:0,part:0}];
+  for(const [tick,pos,d] of trace){
+    if(!Number.isInteger(tick)||tick<frames.length-1||tick>=race.limit||!dirs[d])return null;
+    while(frames.length<tick+1)frames.push(frames.at(-1));
+    race.beat=tick;move(race,dirs[d]);
+    if(key(race.pos)!==pos||race.penalty)return null;
+    const {pos:cell,dir,idx,part,anim,pivot}=race;
+    frames.push({pos:cell,dir,idx,part,anim,pivot});
+  }
+  return race.win?frames:null;
+}
+function clubIcon(m){
+  return icon(['mail','kite','comet'][m]);
+}
+
+</script>
+<script>
+'use strict';
+let meetIndex=0;
+function clubLobby(){
+  context='club';tour=null;relay=null;encore=false;costume();
+  hosts.forEach((_,m)=>prepareVenue(m));
+  const route=daily(),day=dayPrize(progress,route.id),days=progress.days?.length||0;
+  const cards=hosts.map((host,m)=>{
+    const stats=clubSummary(progress,m);
+    return btn('openClub'+m,`
+      <span class="vista landscape" data-region="${host.slug}"></span>
+      <span class="hostName">${face(m)}<span><small>${friends[m]} · ${stats.count} / 8</small>
+      <b>${host.title}</b></span></span>
+      <span class="meetTally"><span>${clubIcon(m)} ${stats.medals}/8</span>
+      <span>${icon('star')} ${stats.stars}/24</span>${icon('play')}</span>`,'meetCard');
+  }).join('');
+  display('club',`${header('Клуб друзей','home',price(progress.coins))}
+    <div class="meets">${cards}</div>
+    ${btn('daily','<span class="dayClock">'+icon('timer')+'</span><span><b>Трасса дня · '+dayTitle()+'</b><small>'+
+      (day.taken?'Приз получен · '+(days%5?'Бонус '+days%5+'/5':'Бонус 5-го дня!'):day.bonus?'Бонус 5-го дня · +150 опыта':'За финиш · +'+day.xp+' опыта')+
+      '</small></span>'+(day.taken?icon('check'):price('+'+day.coins+' монет')),'dayCard')}`,'roofs');
+}
+function meetScreen(i=meetIndex){
+  if(!clubOpen(progress,i))return toastMessage('Сначала пройди трассу № '+i%8);
+  context='meet';relay=null;tour=null;encore=false;meetIndex=i;
+  const m=seriesOf(i),host=hosts[m],info=clubSummary(progress,m),l=clubCourse(i),best=progress.club?.[i];
+  const targets=clubPlans.slice(m*8,m*8+8).map(([title],j)=>{
+    const idx=m*8+j,value=progress.club?.[idx],open=clubOpen(progress,idx);
+    return btn('meet'+idx,(open?two(j+1):icon('lock'))+(value?.badge?clubIcon(m):'')+starBar(starCount(value)),
+      idx===i?'chosen':'',title+(open?'':' · закрыто'));
+  }).join('');
+  const equipped=progress.wear[who]===9+m;
+  const reward=info.medals>=6
+    ?btn('putScarf',(equipped?icon('check')+' ':'Надеть ')+'«'+host.cloth+'»','putScarf'+(equipped?' equipped':''))
+    :'<span>'+clubIcon(m)+'Платок «'+host.cloth+'» · '+info.medals+'/6</span>';
+  const count=l.obstacles.length;
+  const line=best?.time
+    ?btn('ghost',icon('timer')+'Тень рекорда · '+best.time+' уд. '+(settings.showBest===false?'Выкл':'Вкл'),'ghostSwitch')
+    :'<small>'+count+(count<5?' препятствия':' препятствий')+' · '+l.bpm+' BPM</small>';
+  display('meet',`${header(host.title,'club','<span class="meetStars">'+icon('star')+info.stars+'/24</span>')}
+    <div class="meetBody">
+    <div class="meetLeft">
+      <div class="meetIntro">${face(m)}<div><b>${friends[m]}<small>${icon('note')} ${host.song}</small></b><p>${i%8?host.notes[i%8-1]:host.intro}</p></div></div>
+      <div class="meetList">${targets}</div>
+      <div class="meetPrize">${info.count===8?btn('card',icon('book')+'Открытка от '+['Микса','Коди','Мисы'][m]):''}
+      ${reward}</div>
+    </div>
+    <div class="sheet meetRun"><h2>${two(i%8+1)} · ${l.name}</h2>
+      <button class="miniField" data-act="preview" aria-label="Разбор трассы"><canvas id="mini" width="576" height="324"></canvas>${icon('full')}</button>
+      <div class="meetGoal">${clubIcon(m)} ${clubGoal(i)}${best?.badge?icon('check'):''}</div>
+      ${line}${dogPick()}${launchers()}
+    </div></div>`,host.slug);
+  game.style.setProperty('--accent',host.color);
+  renderMini('mini',l);
+}
+function clubFinish(summary){
+  const i=meetIndex,m=seriesOf(i),host=hosts[m],l=r.level,elapsed=Math.round(r.doneAt)+1;
+  const info=rewardClub(progress,i,summary,elapsed,r.trace);
+  const extra=info.won?'Новый платок «'+host.cloth+'»':info.newBadge?host.reward+'!':info.badge?'Значок уже в коллекции':clubGoal(i);
+  const last=i%8===7;
+  const detail=info.badge&&m===1?'Цель ×'+l.limitGoal+' · серия ×'+summary.best:
+    info.badge&&m===2?'Финиш за '+elapsed+' из '+l.limitGoal+' уд.':'Значки · '+clubMedals(progress,m)+' из 8';
+  const tip=!summary.treats?(m===0?'Собери все письма за один забег':'Для звезды собери три косточки'):!summary.clean?'Для звезды пройди без штрафов':'';
+  store();
+  const caption=info.bestTime&&info.prior?'Быстрее на '+(info.prior-elapsed)+' уд.!':info.won?'Платок твой!':info.newBadge?host.reward+'!':last?'Финал серии!':'Финиш!';
+  modal('result',`<div class="resultCaption">${l.name} · ${elapsed} уд.</div>
+    <h1>${caption}</h1>${starBar(starCount(summary))}${resultStats(summary,1)}
+    <div class="awards"><span>+${info.xp} опыта</span>${info.coins?price('+'+info.coins):''}${info.after>info.before?'<b>Ур. '+info.after+'!</b>':''}</div>
+    <p class="goalStamp">${clubIcon(m)} ${extra===caption?detail:extra}</p>
+    ${tip?'<small class="clubHint">'+tip+'</small>':''}
+    ${btn(last?'card':'meet'+(i+1),last?'Открыть открытку':'Дальше '+icon('play'),'gold')}
+    ${row(btn('leave','К трассам')+btn('restart','Повторить'))}
+    ${summary.clean?btn('offer',icon('flag')+'Вызвать друга','inviteBtn'):''}`,'resultSheet clubResult');
+}
+function postcard(m,fromDiary=false){
+  const z=hosts[m],obtained=!!progress.club?.[m*8+7];
+  const back=fromDiary?row(ib('prevPage','arrow','Предыдущая страница',-90)+btn('openClub'+m,'К серии','cyan')+ib('nextPage','arrow','Следующая страница',90)):btn('club','Клуб друзей','gold');
+  display(fromDiary?'diary':'card',`<div class="postcard">
+    <div class="stamp">${clubIcon(m)} <span>${z.title}</span></div>
+    <div class="sheet"><div class="subhead">${obtained?face(m):icon('lock')}<div><small>Клуб друзей · ${m+1} / 3</small>
+    <h2>От ${['Микса','Коди','Мисы'][m]}</h2></div></div>
+    <p>${obtained?z.ending:'Чтобы прочитать открытку, пройди восемь трасс серии «'+z.title+'».'}</p>
+    ${back}</div></div>${fromDiary?nav('diary'):ib('leave','back','Вернуться к серии')}`,z.slug);
+}
+function showDay(){
+  selected=8;arcade();
+}
+function dayLabel(){
+  const d=dayPrize(progress,levels[8].id);
+  return 'Трасса дня '+(d.taken?icon('check'):price('+'+d.coins));
+}
+
+</script>
+<script>
+'use strict';
+// Одно направление или пропущенный удар на каждый удар.
+// В ссылке нет счёта, имени игрока и данных Telegram.
+let opponent=null;
+const replayChars='urdl';
+function runCode(){
+  if(!r.win||r.penalty||r.practice||!r.trace?.length)return '';
+  const tape=Array(r.trace.at(-1)[0]+1).fill('_');
+  for(const [beat,,dir] of r.trace)tape[beat]=replayChars[dir];
+  return 'p1'+String.fromCharCode(97+r.level.meet)+r.trace[0][3]+tape.join('');
+}
+function readRun(code){
+  if(!code||code.length>110)return;
+  const match=/^p1([a-x])([01])([urdl_]+)$/.exec(code);
+  if(!match)return;
+  const i=match[1].charCodeAt(0)-97,dog=Number(match[2]),tape=match[3];
+  const race=course(clubCourse(i));
+  if(tape.length>race.limit)return;
+  race.silent=true;
+  // Воспроизводим маршрут по правилам поля. Проверяем каждое препятствие и точку финиша.
+  for(let b=0;b<tape.length;b++){
+    if(race.win)return;
+    if(tape[b]==='_')continue;
+    race.beat=b;
+    const steps=race.steps;
+    move(race,dirs[replayChars.indexOf(tape[b])]);
+    if(race.penalty||race.fail||steps===race.steps)return;
+    recordTrace(race,dog);
+  }
+  if(!race.win||!bestRun(race.level,race.trace))return;
+  return {i,dog,time:tape.length,loot:3-race.loot.length,trace:race.trace};
+}
+function openRun(){
+  const query=new URLSearchParams(location.search);
+  const code=query.get('run')||query.get('tgWebAppStartParam')||new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam');
+  if(!code?.startsWith('p1'))return home();
+  opponent=readRun(code);
+  if(!opponent){
+    home();return toastMessage('Не удалось прочитать забег. Попроси новую ссылку у друга.');
+  }
+  who=1-opponent.dog;
+  duelLobby();
+}
+function duelLobby(){
+  if(!opponent)return home();
+  context='duel';meetIndex=opponent.i;tour=null;relay=null;encore=false;practice=false;costume();
+  const l=clubCourse(meetIndex),host=hosts[seriesOf(meetIndex)];
+  const what=meetIndex<8?'писем':'косточек';
+  display('duel',`${header('Вызов друга','home',icon('timer')+opponent.time+' уд.')}
+    <div class="duelBody">
+      <div class="duelField">
+        <span class="trackBanner">${host.title}</span>
+        <button class="miniField" data-act="preview" aria-label="Разбор трассы"><canvas id="mini" width="768" height="432"></canvas>${icon('full')}</button>
+      </div>
+      <div class="sheet duelInfo">
+        <h1>${l.name}</h1>
+        <div class="duelist">${face(3+opponent.dog)}<span><small>Тень друга · ${runners[opponent.dog]}</small>
+        <b>${opponent.time} уд. · ${icon(meetIndex<8?'mail':'bone')} ${opponent.loot}/3</b></span></div>
+        <p>Обгони тень без штрафов. При равном времени побеждает тот, кто собрал больше ${what}.</p>
+        <small>${l.bpm} BPM · Вне зачёта клуба</small>
+        ${dogPick('За тебя')}
+        ${btn('start',icon('play')+'Принять вызов','gold')}
+      </div>
+    </div>`,host.slug);
+  game.style.setProperty('--accent',host.color);
+  renderMini('mini',l);
+}
+function duelFinish(){
+  const elapsed=Math.round(r.doneAt)+1,bones=3-r.loot.length,valid=r.win&&!r.penalty;
+  const lead=opponent.time-elapsed,delta=lead||bones-opponent.loot;
+  const title=!r.win?r.fail:!valid?'Есть штраф':delta>0?'Победа!':delta===0?'Ничья!':lead?'Тень быстрее':'Победа друга';
+  const explain=!r.win?r.reason||'Пропускай удары, если нужно осмотреться.':
+    !valid?'Для победы пройди трассу без штрафов.':
+    lead?'Разница на финише · '+Math.abs(lead)+' уд.':
+    delta?'При равном времени решает сбор '+(meetIndex<8?'писем':'косточек')+'.':'Финишировали вместе!';
+  const rowTime=(name,id,time,n,win)=>`<div class="duelist${win?' victor':''}">${face(3+id)}<span><small>${name} · ${runners[id]}</small>
+    <b>${time} · ${icon(meetIndex<8?'mail':'bone')} ${n}/3</b></span>${win?icon('cup'):''}</div>`;
+  modal('result',`<div class="resultCaption">${r.level.name}</div><h1>${title}</h1>
+    <div class="podium">${rowTime('Ты',who,r.win?elapsed+' уд.':'—',bones,valid&&delta>0)}
+    ${rowTime('Друг',opponent.dog,opponent.time+' уд.',opponent.loot,!valid||delta<0)}</div>
+    <p>${explain}</p>
+    ${valid?btn('offer','Ответить своим забегом','cyan'):''}
+    ${btn('restart',icon('play')+'Реванш','gold')}
+    ${row(btn('leave','К вызову')+btn('club','Клуб друзей'))}`,'resultSheet');
+}
+function offerRun(telegram=host.telegram){
+  const code=runCode();
+  if(!code)return;
+  const url=(telegram?'https://t.me/LapyVTaktBot?startapp=':'https://allgrit.github.io/lapy-v-takt-tg/?run=')+code;
+  // Сохраняем экран результата как есть. При возврате не начисляем награду повторно.
+  menu.firstElementChild.hidden=true;
+  $('offerPanel')?.remove();
+  screen='offer';host.screenChanged(screen);
+  menu.insertAdjacentHTML('beforeend',`<div class="veil" id="offerPanel"><div class="sheet resultSheet">
+    <h1>Вызов другу</h1>
+    <div class="duelist">${face(3+runnerId())}<span><small>${r.level.name}</small>
+      <b>${Math.round(r.doneAt)+1} уд. · ${icon(meetIndex<8?'mail':'bone')} ${3-r.loot.length}/3</b></span></div>
+    <p>Отправь ссылку другу. Он выйдет на эту трассу и попробует обогнать твою тень.</p>
+    ${row(btn('tgInvite','Telegram',telegram?'chosen':'')+btn('webInvite','Браузер',telegram?'':'chosen'))}
+    <input readonly id="challengeURL" aria-label="Ссылка на забег" value="${url}">
+    <small id="copyState" aria-live="polite">В ссылке только трасса, собака и ходы.</small>
+    ${btn('copyInvite','Скопировать ссылку','gold')}
+    ${btn('closeInvite','Назад к результату')}
+  </div></div>`);
+  $('challengeURL').addEventListener('click',e=>e.target.select());
+}
+function closeOffer(){
+  $('offerPanel')?.remove();
+  menu.firstElementChild.hidden=false;
+  screen='result';host.screenChanged(screen);
+}
+async function copyRun(){
+  const input=$('challengeURL'),status=$('copyState');
+  if(!input)return;
+  let ok=false;
+  try{await navigator.clipboard.writeText(input.value);ok=true}catch{
+    if(!input.isConnected)return;
+    input.focus();input.select();input.setSelectionRange(0,input.value.length);
+    try{ok=document.execCommand('copy')}catch{}
+  }
+  if(!status.isConnected)return;
+  status.textContent=ok?'Ссылка скопирована!':'Зажми ссылку и выбери «Копировать»';
+  if(ok){status.classList.add('mint');Band.fx('star')}
 }
 
 </script>
@@ -3356,6 +4299,9 @@ const iconPaths={
 };
 
 Object.assign(iconPaths,{
+ mail:'M1 4h20v14H1zm2 2v1h2v2h2v2h2v2h4v-2h2V9h2V7h2V6h-3v2h-2v2h-2v1h-2v-1H8V8H6V6z',
+ kite:'M9 1h7v2h3v3h2v6h-3v2h-3v2h-2v2H6v-2H4V9h2V6h2V4h1zM3 18h3v2H3v2H0v-2h3zM9 8h3V5h2v4h3v2h-4v3h-2v-4H9z',
+ comet:'M18 0h3v4h-2v3h-3V5h2zM9 4h4V2h3v3h-3v2H9zM8 8h6v2h3v3h-2v5h-3v3H6v-2H3v-2H1v-5h3v-2h4zm-2 5H4v3h2v2h4v-2H7v-3zM19 10h3v3h-3z',
  cup:'M4 2h14v2h4v7h-3v2h-4v2h-2v3h4v3H5v-3h4v-3H7v-2H3v-2H0V4h4zM2 6v3h2V6zm16 0v3h2V6z',
  star:'M9 1h4v3h2v3h7v3h-2v2h-3v4h2v5h-4v-2h-3v-2h-2v2H7v2H3v-5h2v-4H2v-2H0V7h7V4h2z',
  map:'M1 5h3V3h3V1h2v2h5v2h2V3h3V1h3v16h-3v2h-3v2h-2v-2H9v-2H7v2H4v2H1zm6 0v10h2V5zm7 2v10h2V7z',
@@ -3391,6 +4337,10 @@ try{
   const data=JSON.parse(localStorage.getItem('lapytakt-v1')||'{}');
   Object.assign(settings,data);
   if(settings.adventure?.signature===1)Object.assign(progress,settings.adventure);
+  if(progress.baton?.encore){
+    progress.encoreBaton=progress.baton;delete progress.baton;
+    progress.encoreFocus=progress.encoreBaton.id;progress.onEncore=true;
+  }
 }catch{storage=false}
 let who=settings.who,selected=clamp(settings.level,0,8),focus=clamp(progress.focus,0,47),chapter=Math.floor(focus/8);
 let screen='home',previous='home',context='home',r,lock=0,tour=null,relay=null,practice=false,encore=false;
@@ -3423,21 +4373,24 @@ function display(next,html,bg=regions[chapter].slug){
     c.clearRect(0,0,640,360);h.clearRect(0,0,640,360);
     if(next!=='home')theme(next==='finale'?'victory':'travel');
   }
-  if(!storage&&['map','arcade'].includes(next))toastMessage('Сохранение недоступно. Прогресс останется до закрытия игры.');
+  if(!storage&&['map','arcade','club','meet'].includes(next))toastMessage('Сохранение недоступно. Прогресс останется до закрытия игры.');
 }
 function modal(next,content,cl=''){
-  display(next,`<div class="veil"><div class="sheet ${cl}">${content}</div></div>`);
+  const venue=context==='meet'||context==='duel'?hosts[seriesOf(meetIndex)]:null;
+  display(next,`<div class="veil"><div class="sheet ${cl}">${content}</div></div>`,venue?.slug);
+  if(venue)game.style.setProperty('--accent',venue.color);
 }
 function home(){
   relay=null;tour=null;context='home';theme('');
-  const played=!!Object.keys(progress.results).length;
+  const played=!!Object.keys(progress.results).length,again=progress.onEncore&&pages(progress)===6;
   display('home',`<div class="tools row">${ib('mute',settings.muted||!settings.volume?'muted':'sound','Звук')}${ib('settings','gear','Настройки')}${host.full?ib('full','full','На весь экран'):''}</div>
     <div class="title"><div class="kicker">ХЛОЯ И ЭЙВА</div>
     <h1 class="logo">ЛАПКИ<span>В ТАКТ</span></h1><div class="subtitle">КУБОК ШЕСТИ ОГНЕЙ</div></div>
     <div class="mainButtons">${btn('travel',icon(played?'flag':'play')+(played?'Продолжить':'Начать путь'),'gold play')}
+    ${btn('club','<span class="threeFaces">'+[0,1,2].map(face).join('')+'</span>Клуб друзей '+icon('play'),'friendsBtn')}
     ${btn('arcade',icon('note')+'Аркада','arcadeBtn')}
-    ${btn('guide',icon('book')+'Как играть','helpBtn')}</div>
-    ${played?'<div class="saves">'+icon('fire')+pages(progress)+' / 6 '+icon('star')+allStars(progress)+' / 144</div>':''}`,'cover');
+    ${btn('classList',icon('book')+'Как играть','helpBtn')}</div>
+    ${played?'<div class="saves">'+(again?'На бис ':icon('fire')+pages(progress)+' / 6 ')+icon('star')+(again?crownStars(progress):allStars(progress))+' / 144</div>':''}`,'cover');
 }
 
 
@@ -3454,11 +4407,12 @@ function dogPick(label='Бежит'){
 }
 function stats(){
   const {lvl,cost,xp}=rank(progress);
-  return `<div class="stats">${btn('pack','Ур. '+lvl+bar(lvl===30?cost:xp,cost),'experience','Уровень команды')}${price(progress.coins)}<span>${icon('star')}${jewels(progress,chapter)}/24</span></div>`;
+  return `<div class="stats">${btn('pack','Ур. '+lvl+bar(lvl===30?cost:xp,cost),'experience','Уровень команды')}${price(progress.coins)}<span>${icon('star')}${encore?crownStars(progress,chapter):jewels(progress,chapter)}/24</span></div>`;
 }
 function travel(){
-  focus=progress.focus;chapter=Math.floor(focus/8);
-  context='map';encore=false;visit();
+  encore=!!progress.onEncore&&pages(progress)===6;
+  focus=encore?progress.encoreFocus??nextEncore(progress):progress.focus;
+  chapter=Math.floor(focus/8);context='map';visit();
 }
 function visit(){
   if(!progress.seen.includes(chapter))story();
@@ -3473,16 +4427,17 @@ function story(){
     ${btn('listen','К трассам '+icon('play'),'gold')}</div>`);
 }
 const stops=[[12,83],[32,66],[20,34],[50,85],[60,50],[44,21],[77,74],[88,28]];
+function openStage(id){return encore&&pages(progress)===6||available(progress,id)}
 function chart(){
   const base=chapter*8;
   const paths=[[0,1,4,0],[1,2,-3,1],[1,3,-1,5],[2,4,0,-10],[3,4,4,0],[4,5,0,-4],[4,6,2,4],[6,7,3,0]];
   const lines=paths.map(([a,b,i,j])=>{
-    const [x,y]=stops[a],[u,v]=stops[b],color=available(progress,base+b)?'#ffe67c':'#c1aed9';
+    const [x,y]=stops[a],[u,v]=stops[b],color=openStage(base+b)?'#ffe67c':'#c1aed9';
     const d='M'+x*10+' '+y*6+' Q'+((x+u)*5+i*10)+' '+((y+v)*3+j*6)+' '+u*10+' '+v*6;
     return `<path d="${d}" stroke="#140f2c" stroke-width="15" opacity=".84"/><path d="${d}" stroke="${color}" stroke-width="6" stroke-dasharray="7 13"/>`;
   }).join('');
   const nodes=stops.map(([x,y],i)=>{
-    const id=base+i,open=available(progress,id),done=(encore?progress.crowns:progress.results)[id],active=id===focus;
+    const id=base+i,open=openStage(id),done=(encore?progress.crowns:progress.results)[id],active=id===focus;
     const gold=starCount(done)===3;
     const sign=(i===7?icon('cup'):i===5?icon('timer'):i+1);
     return `<div class="nodeWrap" style="left:${x}%;top:${y}%">${btn('n'+i,sign+(open?'':'<i>'+icon('lock')+'</i>'),
@@ -3505,7 +4460,7 @@ function handoverCard(checkpoint){
 }
 function dossier(){
   const n=focus%8,zone=regions[chapter],races=festival(focus,encore),obstacles=totals(races.map(l=>({points:l.obstacles.length})));
-  const best=(encore?progress.crowns:progress.results)[focus],open=available(progress,focus);
+  const best=(encore?progress.crowns:progress.results)[focus],open=openStage(focus);
   const checkpoint=savedLeg(),leg=checkpoint?.reports.length||0,format=encore?'На бис':formats[n];
   return `<aside class="dossier">
     <div class="dossierTop"><b>${two(n+1)} · ${format}</b>${starBar(starCount(best))}</div>
@@ -3557,7 +4512,7 @@ function reviewLine(l,spot){
     if(d===rotate(o.dir,-1))turn='налево';
     if(d===o.dir)turn='прямо';
   }
-  const exitHint=turn?'После приземления '+(turn==='прямо'?'продолжай прямо':'поверни '+turn)+'.':'Дай команду до отталкивания.';
+  const exitHint=!next?'Последний барьер. После него беги к финишному флажку.':turn?'После приземления '+(turn==='прямо'?'продолжай прямо':'поверни '+turn)+'.':'Дай команду до отталкивания.';
   const line={
     J:'«Бар!» '+exitHint,
     H:'Покажи прямой заход между боковыми стойками. Оставь место для приземления.',
@@ -3574,7 +4529,7 @@ function reviewLine(l,spot){
 }
 function planScreen(leg=0,spot=0){
   plannedLeg=leg;
-  const list=context==='map'?festival(focus,encore):[levels[selected]],l=list[leg],length=l.obstacles.length;
+  const list=context==='map'?festival(focus,encore):(context==='meet'||context==='duel')?[clubCourse(meetIndex)]:[levels[selected]],l=list[leg],length=l.obstacles.length;
   plannedSpot=(spot+length)%length;
   const o=l.obstacles[plannedSpot];
   modal('preview',`<div class="planhead">${ib('back','back','Назад')}<h2>${l.name}</h2>${btn('guide',icon('book'),'icon','Снаряды')}</div>
@@ -3583,7 +4538,7 @@ function planScreen(leg=0,spot=0){
       <div><small>РАЗБОР ТРАССЫ · ${o.num} / ${length}</small><h3>${names[o.type]}</h3></div>
       ${ib('nextJump','back','Следующее препятствие',180)}</div>
     <p>${reviewLine(l,plannedSpot)}</p>
-    ${row(list.length>1?list.map((o,i)=>btn('leg'+i,'Арена '+(i+1),i===leg?'cyan':'')).join(''):btn('back','Понятно','gold'))}`,'plan');
+    ${row(list.length>1?list.map((o,i)=>btn('leg'+i,'Арена '+(i+1),i===leg?'cyan':'')).join(''):plannedSpot+1<length?btn('nextJump','Дальше · № '+(plannedSpot+2)+' '+icon('play'),'gold'):btn('back','К старту','gold'))}`,'plan');
   renderMini('big',l,plannedSpot);
   $('big').addEventListener('click',e=>{
     const rect=e.currentTarget.getBoundingClientRect(),scale=Math.min(rect.width/640,rect.height/360);
@@ -3597,19 +4552,19 @@ function planScreen(leg=0,spot=0){
   });
 }
 function atlas(){
-  display('regions',header('Кубок шести огней','map',icon('star')+allStars(progress)+' / 144')+
-    '<div class="regions">'+regions.map((z,i)=>{
+  display('regions',header(encore?'На бис':'Кубок шести огней','map',icon('star')+(encore?crownStars(progress):allStars(progress))+' / 144')+
+    '<div class="regionGrid">'+regions.map((z,i)=>{
       const open=available(progress,8*i);
       return btn('region'+i,`<span class="landscape" data-region="${z.slug}"></span>
         <b>${two(i+1)}</b><strong>${z.name}</strong>
-        <span class="regstats">${open?icon('star')+jewels(progress,i)+' / 24':icon('lock')+'Пройди главу '+i}</span>
-        ${progress.results[i*8+7]?icon('cup'):''}`,(open?'region':'region locked')+(i===chapter?' chosen':''));
+        <span class="regstats">${open?icon('star')+(encore?crownStars(progress,i):jewels(progress,i))+' / 24':icon('lock')+'Пройди главу '+i}</span>
+        ${(encore?progress.crowns:progress.results)[i*8+7]?icon('cup'):''}`,(open?'region':'region locked')+(i===chapter?' chosen':''));
     }).join('')+'</div>'+nav());
 }
 function gotoChapter(i){
   if(!available(progress,i*8))return toastMessage('Сначала завоюй кубок в главе '+i);
   chapter=i;
-  const first=Array.from({length:8},(_,j)=>i*8+j).find(j=>available(progress,j)&&!progress.results[j]);
+  const first=Array.from({length:8},(_,j)=>i*8+j).find(j=>openStage(j)&&!(encore?progress.crowns:progress.results)[j]);
   focus=first??(i*8+7);
   visit();
 }
@@ -3633,7 +4588,7 @@ function tasks(){
 function pack(){
   const {name,lvl,cost,xp}=rank(progress),p=progress,chosen=p.wear[outfitWho]===swatch,owns=canWear(p,swatch);
   const [cloth,amount,need]=kerchiefs[swatch];
-  const tool=owns?(chosen?icon('check')+'Надето':'Надеть'):swatch===8?'6 кубков':lvl<need?'Уровень '+need:price(amount)+' Купить';
+  const tool=owns?(chosen?icon('check')+'Надето':'Надеть'):swatch>=9?'Клуб · 6 значков':swatch===8?'6 кубков':lvl<need?'Уровень '+need:price(amount)+' Купить';
   display('pack',`${header('Команда','map',price(p.coins))}
     <div class="packBody"><div class="sheet fitting">
       <div class="packTitle"><span>Ур. ${lvl}</span> ${name}</div>
@@ -3647,12 +4602,13 @@ function pack(){
         return btn('color'+i,`<i style="--shade:#${parts[0]};--cloth:#${parts[1]};--shine:#${parts[2]}"></i>
           ${!canWear(p,i)?icon('lock'):p.wear[outfitWho]===i?icon('check'):''}`,i===swatch?'active':'',n)
       }).join('')}</div>
-      <div class="pickCloth"><span>${cloth}</span>${btn('equip',tool,chosen||(!owns&&(amount>p.coins||need>lvl||swatch===8))?'':'gold')}</div>
-      <div class="trails"><h3>След</h3>${[0,1,2,3,4,5,6].map(i=>btn('trail'+i,`<span style="color:${i?regions[i-1].color:'#ccc6ea'}">${!i?'×':p.chests.includes(i-1)?icon('spark'):icon('lock')}</span>`,p.trail===i?'active':'',i?regions[i-1].fire:'Без следа')).join('')}</div>
+      <div class="pickCloth"><span>${cloth}</span>${btn('equip',tool,chosen||(!owns&&(amount>p.coins||need>lvl||swatch>=8))?'':'gold')}</div>
+      <div class="trails"><h3>След</h3>${[0,1,2,3,4,5,6].map(i=>btn('trail'+i,`<span style="color:${i?regions[i-1].color:'#ccc6ea'}">${!i?'×':p.chests.includes(i-1)?icon('spark'):icon('lock')}</span>`,p.trail===i?'active':'',i?regions[i-1].fire:'Без следа')).join('')}${crowned(p)?btn('trail7',icon('spark'),p.trail===7?'rainbow active':'rainbow','Радужный след'):''}</div>
     </div></div>${nav('pack')}`);
   costume();dogColors(outfitWho,kerchiefs[swatch][3]);
 }
 function diary(){
+  if(page>=6)return postcard(page-6,true);
   const z=regions[page],earned=!!progress.results[page*8+7];
   display('diary',`${header('Дневник Хлои','map',icon('fire')+pages(progress)+' / 6')}
     <div class="diaryBody"><div class="photo landscape" data-region="${z.slug}">${earned?face(5):icon('lock')}</div>
@@ -3672,10 +4628,13 @@ function light(ch,from='map'){
     <div class="dialog">${face(3)}<div><b>Из дневника Хлои</b><p>${z.end}</p></div>
     ${btn('nextChapter',ch===5?'Кубок':from==='diary'?'В дневник':'Дальше','gold')}</div>`,z.slug);
 }
-function finale(){
-  display('finale',`<div class="cupWin"><h1>Кубок шести огней</h1>
-   <p>Хлоя и Эйва победили! Открыты золотой платок и режим «На бис».</p>
-   ${row(btn('diary','Дневник')+btn('end','К трассам','gold'))}</div>`,'trophy');
+function finale(bis=false){
+  const done=prizes.filter((_,i)=>quest(progress,i).ready).length;
+  display('finale',`<div class="cupWin">
+   <h1>${bis?'Браво, чемпионки!':'Кубок шести огней'}</h1>
+   <div class="cupStats"><span>${icon('fire')} ${pages(progress)}/6</span><span>${icon('star')} ${bis?crownStars(progress):allStars(progress)}/144</span><span>${icon('task')} ${done}/18</span></div>
+   <p>${bis?'Все 48 этапов пройдены на бис! За Хлоей и Эйвой теперь тянется радужный след.':'Хлоя и Эйва победили! Теперь можно надеть золотой платок и пробежать трассы на бис.'}</p>
+   ${row(bis?btn('map','К трассам')+btn('pack',icon('spark')+'Радужный след','gold'):btn('diary',icon('book')+'Дневник')+btn('end',icon('play')+'На бис','gold'))}</div>`,'trophy');
   Band.fx('win');vibrate('success');
 }
 const record=(i=selected)=>settings.records[who+'-'+levels[i].id]||{points:0,stars:0};
@@ -3685,9 +4644,9 @@ function arcade(){
   const l=levels[selected];costume();
   display('arcade',header('Аркада','home',icon('star')+total()+'/24'+ib('guide','book','Как играть')+ib('settings','gear','Настройки'))+
     `<div class="arcadeBody"><div class="list">${levels.map((v,i)=>btn('a'+i,'<span>'+(i===8?icon('timer'):two(i+1))+'</span><span>'+v.name+'</span>'+starBar(record(i).stars),selected===i?'active':'')).join('')}</div>
-    <div class="sheet arcadeMenu"><h2>${l.name}</h2>
+    <div class="sheet arcadeMenu"><h2>${selected===8?dayLabel():l.name}</h2>
       <button class="miniField" data-act="preview" aria-label="Схема"><canvas id="mini" width="480" height="270"></canvas>${icon('full')}</button>
-      <div class="arcMetrics">${l.bpm} BPM · ${l.obstacles.length} снар. · Рекорд ${record().points}</div>
+      <div class="arcMetrics">${l.bpm} BPM · ${l.obstacles.length} снар. · <span>Рекорд ${record().points}</span></div>
       ${dogPick()}${launchers()}
     </div></div>
     <div class="arcFooter">${btn('relay',icon('flag')+'Бесконечная эстафета','cyan')}
@@ -3706,14 +4665,14 @@ function showRelay(){
 const lessons=[
   ['Шаг в такт','note','Ты проводник. Направляй собаку стрелками. Когда ромбы сходятся у лапки, нажми одну стрелку. Удары можно пропускать.'],
   ['Разбор трассы','flag','Перед стартом нажми на схему. Листай препятствия стрелками или выбирай касанием. Золотая клетка показывает сторону захода.'],
-  ['Команды Хлои','paw','«Бар!» — барьер, «Низ!» — туннель, «Трр!» — слалом. Так Хлоя училась на тренировках. У каждой пары свои команды. Для управления достаточно стрелок.'],
+  ['Команды на трассе','paw','«Бар!» — барьер, «Низ!» — туннель, «Трр!» — слалом. Так Хлоя училась на тренировках. У каждой пары свои команды. Для управления достаточно стрелок.'],
   ['Прыжковые','flag','Для барьера, стенки, шины и прыжка в длину достаточно одного нажатия. На шину, в длину и на сдвоенный барьер заходи по прямой.'],
-  ['Бум и горка','paw','«Гора!» — так в дневнике Хлои звучит команда на горку. Проведи собаку по сходному трапу. Хотя бы часть одной лапы должна коснуться жёлтой зоны.'],
+  ['Бум и горка','paw','«Гора!» — команда Хлои на горку. Проведи собаку через конёк до самого низа. Для зачёта зоны достаточно коснуться жёлтой части лапой.'],
   ['Качели','timer','На качелях важны входная и сходная зоны. Проведи собаку за ось качелей. Пропусти один удар, пока доска опускается. Когда коснётся земли, дай команду «Да!».'],
   ['Слалом','flag','При входе первая стойка слева от собаки, вторая справа. Проведи собаку через все 12 стоек. Ошибку исправь сразу. За неверный вход судья засчитает отказ.'],
-  ['Судейство','check','Ошибка и отказ приносят по 5 штрафных баллов. Отказ нужно исправить. Три отказа означают снятие. За пропуск зоны начисляется штраф, забег продолжается.'],
+  ['Судейство','check','Отказ — например, неверный вход в слалом. Зайди заново. Третий отказ завершит забег. Пропуск зоны — ошибка, продолжай дальше. Оба нарушения добавляют по 5 штрафных баллов.'],
   ['Режим «На бис»','cup','В обычном забеге игра блокирует неверный выбор препятствия. На бис за нарушение порядка или обратное прохождение пара снимается с трассы.'],
-  ['Три звезды','star','После последнего препятствия беги к порталу. Звёзды дают за финиш, чистое прохождение и сбор всех косточек. В эстафете сердца общие для обеих собак.'],
+  ['Три звезды','star','После последнего препятствия беги к флажку. Звёзды дают за финиш, чистое прохождение и сбор всех косточек. В эстафете сердца общие для обеих собак.'],
   ['Призы команды','cup','Этапы приносят опыт и монеты. Забирай награды в заданиях. За 16 звёзд в регионе откроется сундук. В команде меняй платки и световой след.']
 ];
 let lesson=0,plannedLeg=0,plannedSpot=0;
@@ -3726,15 +4685,15 @@ function help(){
   modal('guide',`<div class="subhead">${icon(type)}<h2>${title}</h2></div>
     ${lesson===0?controls():''}<p>${body}</p>
     ${lesson===0?'<p class="minor">Можно нажать соседнюю плитку или использовать WASD и стрелки на клавиатуре.</p>':''}
-    <div class="pips">${lessons.map((_,j)=>'<i class="'+(j===lesson?'on':'')+'"></i>').join('')}</div>
+    <small>Правила · ${lesson+1} из ${lessons.length}</small><div class="pips">${lessons.map((_,j)=>'<i class="'+(j===lesson?'on':'')+'"></i>').join('')}</div>
     ${row(btn('back','Закрыть')+(lesson?ib('lessonBack','back','Назад'):'')+btn('lessonNext',lesson===lessons.length-1?'Готово':'Дальше','gold'))}`,'guideSheet');
 }
 function brief(first=false){
   const l=nextRun();
   const key=first?'intro':l.chase?'chase':l.rule||'plain';
-  const [title,instruction]=first?['Шаг в такт',lessons[0][2]]:l.chase?['Обгони тень','За полупрозрачной собакой можно следить на поле. Попади в портал раньше неё. '+(l.rule==='plain'?'':rules[l.rule][1])]:rules[key];
+  const [title,instruction]=first?['Шаг в такт','Когда ромбы сойдутся у лапки, нажми одну стрелку. Можно пропускать удары.']:l.chase?['Обгони тень','За полупрозрачной собакой можно следить на поле. Попади в портал раньше неё. '+(l.rule==='plain'?'':rules[l.rule][1])]:rules[key];
   modal('intro',`<div class="subhead">${face(first?3:regions[chapter].friend)}<h2>${title}</h2></div>
-    ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Веди собаку по номерам. С золотой клетки нажми стрелку в сторону препятствия. «Бар!» — на барьер, «Низ!» — в туннель.':l.name+' · '+l.bpm+' BPM'}</p>
+    ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Веди собаку по номерам. С золотой клетки нажми в сторону препятствия. После последнего беги к флажку.':l.name+' · '+l.bpm+' BPM'}</p>
     ${row(btn('leave','Назад')+btn('run',icon('play')+'Побежали!','gold'))}`,'guideSheet');
 }
 let calibration;
@@ -3743,7 +4702,7 @@ function calibrate(){
   modal('calibrate',`<h2>Поймай ритм</h2>
     <p id="tuneText">Нажимай на лапку в такт щелчкам. Нужно восемь нажатий. Можно использовать пробел.</p>
     <button id="tapBeat" type="button" aria-label="Отбить ритм">${icon('paw')}</button>
-    <div class="pips">${Array.from({length:8},()=>'<i></i>').join('')}</div>
+    <small>Правила · ${lesson+1} из ${lessons.length}</small><div class="pips">${Array.from({length:8},()=>'<i></i>').join('')}</div>
     <div class="row" id="tuneActions">${btn('back','Отмена')}</div>`,'guideSheet');
   Band.stop();soundtrack='';
   calibration={start:Band.now()+.55,last:-1,next:0,samples:[],beat:.78};
@@ -3791,7 +4750,7 @@ function options(){
 function about(){
   modal('about',`<h1>Лапки в такт</h1><p>Пиксельное путешествие Хлои и Эйвы, двух аусси из «Дневника Хлои». Музыка звучит в реальном времени. Для точной игры попробуй проводные наушники.</p>
     <p>За основу взяли правила аджилити РКФ и тренировки из «Дневника Хлои». Короткие связки, ритм, сердца и портал придуманы для игры.</p>
-    <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
+    <p class="minor">Данные сохраняются на этом устройстве. Платежей нет. Версия 1.0. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
     ${btn('settings','К настройкам','gold')}`,'aboutSheet');
 }
 function relayLevel(){
@@ -3799,19 +4758,22 @@ function relayLevel(){
   l.name='Эстафета · Арена '+(n+1);l.bpm=Math.min(172,l.bpm+lap*8);return l;
 }
 function nextRun(){
-  return relay?relayLevel():tour?tour.list[tour.leg]:levels[selected];
+  return context==='meet'||context==='duel'?clubCourse(meetIndex):context==='school'?classCourse(drill):relay?relayLevel():tour?tour.list[tour.leg]:levels[selected];
 }
 function runnerId(){
   return relay?(who+relay.stage)%2:tour?(tour.who+tour.leg)%2:who;
 }
 function savedLeg(){
-  const a=progress.baton;
+  const a=encore?progress.encoreBaton:progress.baton;
   return context==='map'&&a&&a.id===focus&&a.encore===encore?a:null;
 }
 function launch(slow=false,fresh=false){
-  if(context==='map'&&!available(progress,focus))return;
+  if(context==='map'&&!openStage(focus))return;
+  if(context==='meet'&&!clubOpen(progress,meetIndex))return;
+  if(context==='arcade'&&selected===8&&levels[8].id!==daily().id){arcade();return toastMessage('Наступил новый день. Сегодня другая трасса.')}
   practice=slow;relay=null;
   tour=context==='map'?{list:festival(focus,encore),who,id:focus,leg:0,reports:[],encore}:null;
+  if(tour&&!practice){progress.onEncore=encore;if(encore)progress.encoreFocus=focus}
   if(tour&&!practice&&!fresh&&savedLeg()){
     const saved=savedLeg();who=saved.who;tour.who=saved.who;
     tour.reports=saved.reports.slice();tour.leg=tour.reports.length;
@@ -3825,36 +4787,42 @@ function start(){
   costume();settings.learned=true;const l=nextRun();
   if(l.rule&&!progress.seen.includes(l.rule))progress.seen.push(l.rule);
   store();soundtrack='race';Band.stop();r=course(l,practice);
+  if(context==='duel'){
+    r.ghost=bestRun(l,opponent.trace);r.pacer=opponent.dog;
+  }else if(l.meet!=null&&settings.showBest!==false&&!practice){
+    const saved=progress.club?.[l.meet];
+    if(saved?.trace?.length){r.ghost=bestRun(l,saved.trace);if(r.ghost)r.pacer=saved.trace[0][3]}
+  }
   if(tour){r.cupScore=totals(tour.reports);r.refusals=tour.reports.at(-1)?.refusals||0}
   if(relay){r.refusals=relay.refusals;r.limit=Math.max(44,r.limit-Math.floor(relay.stage/8)*4);r.cupScore=relay.score}
-  r.ribbon=progress.trail?regions[progress.trail-1].color:null;
+  r.ribbon=progress.trail===7?'rainbow':progress.trail?regions[progress.trail-1].color:null;
   r.portrait=host.port;
   drawDungeon(c,l.theme,0,-3,true);
   raceUI();r.zero=Band.now()+.04+r.period*3;
-  Band.play(l.theme,r.bpm,r.zero,((l.stage??selected)+(l.leg||0))%4*4);
+  Band.play(l.song??l.theme,r.bpm,r.zero,((l.stage??l.meet??selected)+(l.leg||0))%4*4);
 }
 function raceUI(){
   const id=runnerId(),l=r.level;
   const title=l.name+(tour?.list.length>1?' · '+(tour.leg+1)+'/'+tour.list.length:'');
-  const guide=encore?'':settings.guide?' guided':'';
+  const guide=encore?'':settings.guide||r.level.drill?' guided':'';
   display('playing',`<div class="hudTop">
     <div class="racerdog">${face(3+id)}<span>${runners[id]}</span></div>
-    <div id="lives"></div><div class="bones">${icon('bone')}<span id="bones"></span></div>
+    <div id="lives"></div><div class="bones">${icon(l.meet<8?'mail':'bone')}<span id="bones"></span></div>
     <strong>${title}</strong><div id="score"></div>${ib('pause','pause','Пауза')}
     <div id="routeMeter">${l.obstacles.map(()=>'<i></i>').join('')}</div></div>
-    <div class="hudTask"><span id="tally"></span><b id="target"></b><div id="actionHint"></div></div>
+    <div class="hudTask"><span id="tally"></span><b id="target"></b><div class="handling"><i id="way">${icon('arrow')}</i><div id="actionHint"></div></div></div>
     <div id="streak"></div><div class="tempo"><span>${r.bpm} BPM</span><b id="beats"></b></div>
     <div class="rhythm${guide}"><div id="metronome">${Array.from({length:8},(_,i)=>'<i class="gem g'+(i%4)+'"></i>').join('')}<b>${icon('paw')}</b></div></div>
     <div id="lead"></div><div class="feedback" id="pop"></div>
-    <div class="countin" id="count"><b></b><span>Один удар — один шаг</span></div>`);
-  markup=Object.fromEntries(['tally','target','actionHint','beats','lives','score','bones','streak','pop','count','routeMeter','lead','metronome'].map(id=>[id,$(id)]));
+    <div class="countin" id="count"><b></b>${r.pacer!=null?'<span class="ownShadow">'+(context==='duel'?'Тень друга':'Тень рекорда')+' · '+(r.ghost.length-1)+' уд.</span>':'<span>Один удар — один шаг</span>'}</div>`);
+  markup=Object.fromEntries(['tally','target','way','actionHint','beats','lives','score','bones','streak','pop','count','routeMeter','lead','metronome'].map(id=>[id,$(id)]));
   markup.gems=Array.from(markup.metronome.querySelectorAll('i'));
   for(const b of Object.values(pad))b.classList.remove('next','pressed');
 }
 function raceTick(){
   const l=r.level,ob=l.obstacles[r.idx],b=r.beat,m=markup,compact=host.port;
   r.portrait=compact;
-  const state=showRace(c,h,r,runnerId(),performance.now()/1000,settings.calm,settings.guide&&!encore);
+  const state=showRace(c,h,r,runnerId(),performance.now()/1000,settings.calm,(settings.guide||l.drill)&&!encore);
   const left=Math.max(0,r.limit-Math.floor(Math.max(b,0))),canGo=!state.hold;
   const text=(el,value)=>{if(el.textContent!==String(value))el.textContent=value};
   const count=Math.max(1,Math.min(3,Math.ceil(-b)));
@@ -3870,19 +4838,36 @@ function raceTick(){
   }
   text(m.score,String(Math.max(0,(r.cupScore||0)+r.score-r.penalty*20)).padStart(6,'0'));
   text(m.bones,(3-r.loot.length)+'/3');
-  text(m.tally,ob?'№ '+ob.num+' из '+l.obstacles.length:'Связка пройдена');
-  text(m.target,r.win?'Финиш!':ob?names[ob.type]:r.lamps.length?'Фонари':'Портал');
+  text(m.tally,ob?'№ '+ob.num+' из '+l.obstacles.length:'');
+  text(m.target,r.win?'Финиш!':ob?names[ob.type]:r.lamps.length?'Фонари':'К финишу');
   m.target.classList.toggle('longName',ob?.type==='L'||ob?.type==='B');
-  const cue=r.win?'':handling(r,ob,state.hold);
-  text(m.actionHint,cue);
+  const lastTurn=!ob&&!r.lamps.length&&state.dir;
+  const approach=ob?.type==='T'&&!same(r.pos,ob.entry)&&state.dir;
+  const toward=['Вверх вправо','Вниз вправо','Вниз влево','Вверх влево'][dirs.indexOf(state.dir)];
+  const cue=r.win?'':lastTurn?toward+' · к флажку':approach?toward+' · ко входу':handling(r,ob,state.hold);
+  const arrow=state.dir&&canGo&&!r.win?state.dir:'';
+  if(m.way.dataset.dir!==arrow){
+    m.way.dataset.dir=arrow;
+    if(arrow)m.way.firstElementChild.style.transform='rotate('+(45+90*dirs.indexOf(arrow))+'deg)';
+  }
+  text(m.actionHint,cue.startsWith('«')&&cue.endsWith('»')?'Команда '+cue:cue);
   m.actionHint.classList.toggle('cue',cue.includes('«'));
   m.actionHint.classList.toggle('wait',!!state.hold);
-  text(m.beats,r.practice?'Тренировка':(l.chase?'До тени ':'Ещё ')+left+' уд.');
-  m.beats.classList.toggle('low',!r.practice&&left<12);
+  const comet=context==='meet'&&l.meet>=16&&!r.practice;
+  const kite=context==='meet'&&l.meet>=8&&l.meet<16&&!r.practice;
+  const starTime=comet?l.limitGoal-Math.max(0,Math.floor(b)):0;
+  const opponentTime=context==='duel'?opponent.time-Math.max(0,Math.floor(b)):0;
+  text(m.beats,r.practice?'Тренировка':opponentTime>0?'До тени '+opponentTime+' уд.':starTime>0?'Осталось '+starTime+' уд.':(l.chase?'До тени ':'Ещё ')+left+' уд.');
+  m.beats.classList.toggle('low',!r.practice&&(left<12||starTime>0&&starTime<=3));
   text(m.streak,'Серия ×'+r.combo);
   m.streak.classList.toggle('hot',r.combo>=5);
-  const special=l.rule==='lamp'?'Фонари '+(2-r.lamps.length)+'/2':ob?.gate?canGo?'Ворота открыты':'Подожди':r.penalty?'Штраф '+r.penalty:l.chase?'Погоня':l.rule&&l.rule!=='plain'&&l.rule!=='gate'?rules[l.rule][0]:'';
-  text(m.lead,special);
+  const special=state.hold?'':l.rule==='lamp'?'Фонари '+(2-r.lamps.length)+'/2':ob?.gate?canGo?'Ворота открыты':'Подожди':r.penalty?'Штраф '+r.penalty:l.chase?'Погоня':l.rule&&l.rule!=='plain'&&l.rule!=='gate'?rules[l.rule][0]:'';
+  const kiteUp=kite&&r.best>=l.limitGoal,late=comet&&starTime<=0;
+  const goal=context==='duel'?opponentTime>0?'Тень друга':'Финиш тени':kite?kiteUp?'Змей в небе':'Цель ×'+l.limitGoal:comet?late?'Комета ушла':'Комета':'';
+  text(m.lead,special||goal);
+  m.lead.classList.toggle('rival',context==='duel'&&!special);
+  m.lead.classList.toggle('ready',!!kiteUp);
+  m.lead.classList.toggle('late',!!late);
   m.lead.classList.toggle('wait',!canGo);
   const f=frac(b+.015);
   for(let i=0;i<8;i++){
@@ -3914,6 +4899,9 @@ function resume(){
 }
 function leave(){
   if(screen==='paused')Band.resume();
+  if(context==='school')return school();
+  if(context==='meet')return meetScreen();
+  if(context==='duel')return duelLobby();
   context==='map'?mapScreen():arcade();
 }
 function resultStats(s,n){
@@ -3921,12 +4909,14 @@ function resultStats(s,n){
     <div class="resultsGrid">
     <span><small>Точно в бит</small>${Math.round(100*s.perfect/Math.max(1,s.steps))}%</span>
     <span><small>Серия</small>×${s.best}</span>
-    <span><small>Косточки</small>${s.bones}/${3*n}</span>
+    <span><small>${r.level.meet<8?'Письма':'Косточки'}</small>${s.bones}/${3*n}</span>
     <span><small>Штраф</small>${s.penalty}</span></div>`;
 }
 function postRace(){
   const current=report(r,runnerId());
   lock=performance.now()+260;theme('');Band.fx(r.win?'win':'miss');vibrate(r.win?'success':'error');
+  if(context==='school')return classFinish();
+  if(context==='duel')return duelFinish();
   if(relay){
     relay.score+=r.win?current.points:Math.max(0,r.score-r.penalty*20);
     relay.refusals=r.refusals;
@@ -3955,8 +4945,8 @@ function postRace(){
     if(tour.leg+1<tour.list.length){
       tour.leg++;
       if(!practice){
-        progress.baton={id:focus,encore,who:tour.who,reports:tour.reports.slice()};
-        progress.focus=focus;store();
+        progress[encore?'encoreBaton':'baton']={id:focus,encore,who:tour.who,reports:tour.reports.slice()};
+        progress[encore?'encoreFocus':'focus']=focus;store();
       }
       const l=nextRun();
       modal('handoff',`<div class="subhead">${face(3+runnerId())}<div><small>Арена ${tour.leg+1} / ${tour.list.length}</small><h2>Бежит ${runners[runnerId()]}</h2></div></div>
@@ -3968,34 +4958,41 @@ function postRace(){
     }
   }
   const reports=tour?tour.reports:[current],s=stageScore(reports);
-  const stars=starCount(s);let awards,recordSet=false;
+  if(context==='meet'&&!practice)return clubFinish(s);
+  const stars=starCount(s);let awards,recordSet=false,today;
   if(!practice){
     if(tour){
-      if(savedLeg())delete progress.baton;
+      if(savedLeg())delete progress[encore?'encoreBaton':'baton'];
       awards=earn(progress,focus,s,encore);
+      r.payable=awards.unlocked.map(q=>q.index);
       recordSet=awards.record;
     }else{
       recordSet=s.points>record().points;
+      if(context==='arcade'&&selected===8)today=earnDay(progress,r.level.id);
       settings.records[who+'-'+r.level.id]={points:Math.max(s.points,record().points),stars:Math.max(stars,record().stars)};
     }
+    if(encore&&awards?.first&&crowned(progress))progress.trail=7;
     store();
   }
   const trophy=awards&&focus%8===7&&!encore;
-  const actNext=practice?'start':trophy?'light':awards&&!encore?'forward':!tour&&selected<7?'more':'restart';
-  const nextLabel={start:'В зачёт',light:'Зажечь огонь',forward:awards?.next===focus?'К трассам':'Дальше',more:'Следующая трасса',restart:'Повторить'}[actNext];
+  const lastEncore=encore&&awards?.first&&crowned(progress);
+  const actNext=practice?'start':trophy?'light':lastEncore?'encoreWin':awards?'forward':!tour&&selected<7?'more':'restart';
+  const nextLabel={start:'В зачёт',light:'Зажечь огонь',encoreWin:'К награде',forward:awards?.next===focus?'К трассам':'Дальше',more:'Следующая трасса',restart:'Повторить'}[actNext];
   const str=practice?'Тренировка окончена':trophy?'Кубок завоёван!':stars===3?'Безупречно!':recordSet?'Новый рекорд!':'Финиш!';
-  const hint=practice?'В тренировке очки не сохраняются.':!s.treats?'Собери все косточки для ещё одной звезды.':!s.clean?'Пройди без штрафов для ещё одной звезды.':encore?'В копилке звёзд за бис '+Object.values(progress.crowns).reduce((v,q)=>v+starCount(q),0):'Все звёзды этапа у тебя!';
+  const hint=practice?'В тренировке очки не сохраняются.':!s.treats?'Собери все косточки для ещё одной звезды.':!s.clean?'Пройди без штрафов для ещё одной звезды.':encore?'На бис · звёзды '+crownStars(progress)+' из 144':'Все звёзды этапа у тебя!';
   modal('result',`<div class="resultCaption">${r.level.name}</div><h1>${str}</h1>
     ${practice?'':starBar(stars)}
     ${resultStats(s,reports.length)}
+    ${today?`<div class="awards"><span>${today.bonus?'Бонус 5-го дня':'Трасса дня'} · +${today.xp} опыта</span>${price('+'+today.coins+' монет')}</div>`:''}
     ${awards?`<div class="awards"><span>+${awards.xp} опыта</span>${price('+'+awards.coins)}${awards.after>awards.before?'<b>Уровень '+awards.after+'!</b>':''}</div>`:''}
-    <p class="minor">${awards?.unlocked.length?'Задание выполнено! '+awards.unlocked[0].name:hint}</p>
+    ${awards?.unlocked.length&&(!s.treats||!s.clean)?`<small class="starTip">${s.treats?hint:reports.length*3-s.bones===1?'Для звезды не хватило одной косточки':'Для звезды собери все косточки'}</small>`:''}
+    ${awards?.unlocked.length?btn('payout',icon('chest')+(awards.unlocked.length===1?'Забрать · '+awards.unlocked[0].name+' ':'Забрать награды ')+price(totals(awards.unlocked,'coins')),'cyan payout'):`<p class="minor">${hint}</p>`}
     ${btn(actNext,nextLabel+icon('play'),'gold')}
     ${row(btn(trophy?'light':'leave',trophy?'В дневник':'К трассам')+btn(actNext==='restart'?'practice':'restart',actNext==='restart'?'Тренировка':'Повторить'))}`,'resultSheet');
 }
 function advanceStage(){
   if(!tour)return;
-  const next=progress.focus;
+  const next=encore?progress.encoreFocus:progress.focus;
   if(next===tour.id)return mapScreen();
   focus=next;chapter=Math.floor(focus/8);visit();
 }
@@ -4010,7 +5007,11 @@ function goBack(){
   }
   if(screen==='about'||screen==='calibrate')return options();
   if(screen==='preview'||screen==='intro'||screen==='result'||screen==='handoff')return leave();
-  if(screen==='map'||screen==='arcade'||screen==='story')return home();
+  if(screen==='offer')return closeOffer();
+  if(screen==='duel')return home();
+  if(screen==='meet')return clubLobby();
+  if(screen==='card')return meetScreen();
+  if(screen==='map'||screen==='arcade'||screen==='club'||screen==='school'||screen==='story')return home();
   if(screen==='relay')return arcade();
   if(screen==='light'&&readFrom==='diary')return diary();
   mapScreen();
@@ -4026,11 +5027,14 @@ function act(id){
   if(!id||performance.now()<lock)return;
   if(screen!=='paused')Band.unlock();
   if(screen!=='paused'&&!['pause','mute','run'].includes(id))Band.fx(['back','home','leave'].includes(id)?'back':'select');
-  const match=/^(n|region|dog|a|leg|claim|color|trail|outfit)(\d+)$/.exec(id);
+  const match=/^(n|region|dog|a|leg|claim|color|trail|outfit|drill|openClub|meet)(\d+)$/.exec(id);
   if(match){
     const n=Number(match[2]);
     switch(match[1]){
       case 'n':focus=chapter*8+n;mapScreen();break;
+      case 'drill':school(n);break;
+      case 'openClub':meetScreen(clubSummary(progress,n).next);break;
+      case 'meet':meetScreen(n);break;
       case 'region':gotoChapter(n);break;
       case 'dog':who=n;Band.fx('bark');store();leave();break;
       case 'a':selected=n;arcade();break;
@@ -4039,13 +5043,45 @@ function act(id){
       case 'color':swatch=n;pack();break;
       case 'outfit':outfitWho=n;swatch=progress.wear[n];pack();break;
       case 'trail':
-        if(n===0||progress.chests.includes(n-1)){progress.trail=n;store();pack()}
-        else toastMessage('Сундук в регионе «'+regions[n-1].name+'»');
+        if(n===0||n===7&&crowned(progress)||progress.chests.includes(n-1)){progress.trail=n;store();pack()}
+        else toastMessage(n===7?'Пройди на бис все 48 этапов':'Сундук в регионе «'+regions[n-1].name+'»');
         break;
     }
     return;
   }
   switch(id){
+    case 'club':clubLobby();break;
+    case 'offer':offerRun();break;
+    case 'webInvite':offerRun(false);break;
+    case 'tgInvite':offerRun(true);break;
+    case 'copyInvite':copyRun();break;
+    case 'closeInvite':closeOffer();break;
+    case 'card':postcard(seriesOf(meetIndex));break;
+    case 'putScarf':{
+      const cloth=9+seriesOf(meetIndex);
+      if(progress.owned.includes(cloth)&&dress(progress,who,cloth)){
+        costume();store();meetScreen();Band.fx('star');
+        toastMessage(runners[who]+' · платок «'+kerchiefs[cloth][0]+'»');
+      }
+      break;
+    }
+    case 'daily':showDay();break;
+    case 'ghost':settings.showBest=settings.showBest===false;store();meetScreen();break;
+    case 'classList':school();break;
+    case 'tryDrill':startDrill();break;
+    case 'nextDrill':school((drill+1)%drills.length);break;
+    case 'payout':{
+      if(screen!=='result'||practice||!tour||!menu.querySelector('.payout'))return;
+      const ready=quests(progress,chapter).filter(q=>q.ready&&!q.claimed&&r.payable?.includes(q.index));
+      if(!ready.length)return;
+      for(const q of ready)collect(progress,q.index);
+      store();Band.fx('star');
+      const received=document.createElement('p');
+      received.className='paid mint';
+      received.innerHTML=icon('check')+' Задание · +'+totals(ready,'coins')+' монет, +'+ready.length*50+' опыта';
+      menu.querySelector('.payout').replaceWith(received);
+      break;
+    }
     case 'home':home();break;
     case 'travel':travel();break;
     case 'listen':
@@ -4064,17 +5100,23 @@ function act(id){
     case 'pack':outfitWho=who;swatch=progress.wear[who];pack();break;
     case 'equip':{
       if(dress(progress,outfitWho,swatch)){store();Band.fx('star');pack()}
+      else if(swatch>=9)meetScreen(clubSummary(progress,swatch-9).next);
       else toastMessage(swatch===8?'Зажги все шесть огней':rank(progress).lvl<kerchiefs[swatch][2]?'Нужен уровень '+kerchiefs[swatch][2]:'Не хватает монет. Загляни в задания');
       break;
     }
     case 'diary':page=chapter;costume();diary();break;
-    case 'nextPage':case 'prevPage':page=(page+(id==='nextPage'?1:5))%6;diary();break;
+    case 'nextPage':case 'prevPage':page=(page+(id==='nextPage'?1:8))%9;diary();break;
     case 'reread':light(page,'diary');break;
     case 'light':light(chapter);break;
     case 'nextChapter':
       if(page===5)finale();else if(readFrom==='diary')diary();else gotoChapter(page+1);break;
-    case 'end':focus=47;chapter=5;encore=true;mapScreen();break;
-    case 'encore':encore=!encore;mapScreen();toastMessage(encore?'На бис · +12 BPM. За нарушение порядка — снятие.':'Обычный темп');break;
+    case 'end':
+      encore=true;progress.onEncore=true;focus=progress.encoreFocus??nextEncore(progress);
+      chapter=Math.floor(focus/8);store();mapScreen();break;
+    case 'encoreWin':finale(true);break;
+    case 'encore':encore=!encore;progress.onEncore=encore;if(encore)progress.encoreFocus=focus;
+      if(!openStage(focus))focus=chapter*8;
+      store();mapScreen();toastMessage(encore?'На бис · +12 BPM. За нарушение порядка — снятие.':'Обычный темп');break;
     case 'preview':planScreen(savedLeg()?.reports.length||0);break;
     case 'prevJump':case 'nextJump':planScreen(plannedLeg,plannedSpot+(id==='nextJump'?1:-1));break;
     case 'arcade':arcade();break;
@@ -4101,8 +5143,11 @@ function act(id){
     case 'full':host.fullscreen();break;
     case 'start':case 'practice':launch(id==='practice',screen==='result');break;
     case 'run':start();break;
-    case 'restart':restart();break;
-    case 'resetTour':if(screen==='paused')Band.resume();if(!practice&&savedLeg())delete progress.baton;launch(practice,true);break;
+    case 'restart':
+      if(screen==='result'&&context==='arcade'&&!relay&&selected===8&&levels[8].id!==daily().id)arcade();
+      else restart();
+      break;
+    case 'resetTour':if(screen==='paused')Band.resume();if(!practice&&savedLeg())delete progress[encore?'encoreBaton':'baton'];launch(practice,true);break;
     case 'freshRun':launch(false,true);break;
     case 'pause':pause();break;
     case 'resume':resume();break;
@@ -4126,6 +5171,7 @@ function step(dir){
   sync();
   const prev=r.idx,hit=r.penalty;
   move(r,dir);
+  recordTrace(r,runnerId());
   if(r.idx>prev)vibrate('light');
   if(r.penalty>hit)vibrate('error');
   const b=pad[dir];b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),95);
@@ -4171,7 +5217,7 @@ addEventListener('keydown',e=>{
   }
   if((code==='Enter'||code==='Space')&&document.activeElement.tagName!=='BUTTON'){
     e.preventDefault();
-    const primary=menu.querySelector('button.gold');
+    const primary=menu.querySelector('div:not([hidden]).veil .gold')||menu.querySelector('button.gold');
     act(primary?.dataset.act||({settings:'back',guide:'lessonNext',map:'start',regions:'back'})[screen]);
   }
 });
@@ -4190,7 +5236,7 @@ function frame(ms){
   else if(screen==='map'){
     const scout=$('scout'),dc=scout.getContext('2d');
     dc.clearRect(0,0,106,76);dc.imageSmoothingEnabled=false;
-    const active=available(progress,focus),phase=frac(t*.67);
+    const active=openStage(focus),phase=frac(t*.67);
     if(active)drawAussie(dc,who,53,69,'idle',phase,1.1);
   }else if(screen==='pack'){
     const dc=$('fitting').getContext('2d');
@@ -4204,7 +5250,7 @@ function frame(ms){
   requestAnimationFrame(frame);
 }
 scene.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${3+(i*131)%95}%;top:${16+(i*77)%88}%;animation-delay:-${i*.33}s;animation-duration:${4+i%6}s"></i>`).join('');
-costume();audio();home();requestAnimationFrame(frame);
+costume();audio();openRun();requestAnimationFrame(frame);
 
 </script>
 </body>
