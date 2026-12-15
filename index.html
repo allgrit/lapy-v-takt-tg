@@ -36,7 +36,7 @@ body{
  --txt:max(12px,1.32cqw);--btn:max(13px,1.52cqw);--big:max(18px,2.17cqw);
  --gap:1cqw;--hit:max(34px,4.18cqw);--border:#4f4b78;
 }
-[data-region=cover]{--land:url(assets/cover.webp)}
+[data-region=cover]{--land:url(assets/cover.webp?v=38691c61)}
 [data-region=forest]{--land:url(assets/forest.webp)}
 [data-region=amber]{--land:url(assets/amber.webp)}
 [data-region=reef]{--land:url(assets/reef.webp)}
@@ -49,6 +49,17 @@ body{
 #scene{z-index:-2;isolation:isolate}
 #scene:after{content:"";background:linear-gradient(180deg,#100c26b5,#0a09264a 50%,#0c0925c7);z-index:-1}
 .home #scene:after,.finale #scene:after{display:none}
+.home #scene{
+ --glow-x:50.6%;--glow-y:39.5%;--glow-size:8cqw;
+}
+.home #scene:before{
+ content:"";position:absolute;left:var(--glow-x);top:var(--glow-y);transform:translate(-50%,-50%);
+ width:var(--glow-size);aspect-ratio:1;
+ background:radial-gradient(closest-side,#ffe881b0,#ff993f54 50%,transparent);
+ mix-blend-mode:screen;opacity:.22;animation:porchNote 1.33s ease-in-out infinite;
+}
+@keyframes porchNote{0%,100%{opacity:.12}40%{opacity:.72}}
+.home #scene i:is(:nth-child(3),:nth-child(5),:nth-child(6),:nth-child(n+10)){display:none}
 .map #scene:after{background:linear-gradient(180deg,#100a34ae 0%,transparent 24%,#130f2a17 52%,#08092594 100%)}
 #scene i{position:absolute;width:.38cqw;height:.38cqw;background:#fff79e;box-shadow:0 0 .75cqw #ffca30;animation:floatUp linear infinite;opacity:0}
 @keyframes floatUp{0%,100%{opacity:0}30%,70%{opacity:.8}100%{transform:translate(1.5cqw,-12cqh)}}
@@ -405,10 +416,31 @@ body:not(.portrait) .cupWin p{display:none}
  --btn:clamp(14px,min(4.42cqw,2.36cqh),24px);--big:clamp(18px,min(5.8cqw,3cqh),32px);
  --hit:clamp(44px,6cqh,66px);--gap:2.25cqw;--edge:clamp(2px,.57cqw,4px)
 }
-.portrait [data-region=cover]{--land:url(assets/portrait.webp)}
+.portrait [data-region=cover]{--land:url(assets/portrait.webp?v=6076f319)}
 .portrait #scene i{width:.96cqw;height:.96cqw}
-.portrait .home #scene{background-position:50% 50%}
-.portrait .home #scene:after{display:block;background:linear-gradient(#130c2810 45%,transparent 69%,#121233b5)}
+/* Сохраняем оба края крыльца на вытянутом экране. Лишнюю высоту занимают небо и трава. */
+.portrait .home #scene{
+ --width-art:clamp(100cqw,56.28cqh,105.8cqw);
+ --margin-y:max(0px,50cqh - 94cqw);
+ --glow-size:calc(var(--width-art) * .128);
+ --glow-x:calc(50% - var(--width-art) * .226);
+ --glow-y:calc(50% - var(--width-art) * .032);
+ background-size:var(--width-art) auto;background-position:50% 50%;
+ background-repeat:no-repeat;background-color:#111234;
+}
+.portrait .home #scene:after{
+ display:block;background:linear-gradient(#191853 var(--margin-y),transparent calc(var(--margin-y) + 5cqh),
+ transparent calc(100% - var(--margin-y) - 12cqh),#0b132f calc(100% - var(--margin-y)));
+}
+@container(min-aspect-ratio:7/10){
+ .portrait .home #scene{
+  --land:url(assets/porch.webp?v=bfa58c61);--width-art:max(100cqw,100cqh);
+  --glow-size:calc(var(--width-art) * .11);
+  --glow-x:calc(45% - var(--width-art) * .12);
+  --glow-y:calc(50% - var(--width-art) * .023);
+  background-position:45% 50%;
+ }
+}
 .portrait .tools{right:3%;top:1.6%;gap:1.6cqw}
 .portrait .tools .icon{--hit:clamp(42px,5.4cqh,60px)}
 .portrait .title{left:3%;width:94%;top:6.5%}
@@ -804,6 +836,20 @@ body:not(.portrait) .cupWin p{display:none}
 .threeFaces .face+.face{margin-left:-.34em;transform:translateY(-.1em)}
 .threeFaces .face:last-child{transform:rotate(7deg)}
 .saves{bottom:2.45%}
+@container(max-height:510px) and (max-aspect-ratio:6/5){
+ .portrait .home .tools{left:2.4%;right:2.4%;top:1cqh}
+ .portrait .home .tools button:first-child{margin-right:auto}
+ .portrait .home .subtitle{margin-top:.75em}
+ .portrait .home .mainButtons{
+  left:5%;width:90%;bottom:max(21px,5cqh);gap:1.18cqh 1.3cqw;
+  grid-template-columns:1.22fr .88fr 1.08fr;
+ }
+ .portrait .home .mainButtons button{min-height:clamp(34px,10.2cqh,44px)}
+ .portrait .home .mainButtons button:not(.play){font-size:clamp(11px,3.16cqw,14px);gap:.3em;padding-inline:.13em}
+ .portrait .home .friendsBtn{grid-column:auto}
+ .portrait .home .threeFaces{display:none}
+ .portrait .home .saves{bottom:1cqh}
+}
 .portrait .mainButtons{gap:1.24cqh 2.7cqw;bottom:4.85%}
 .portrait .mainButtons .play{min-height:clamp(45px,7cqh,75px)}
 .portrait .mainButtons .friendsBtn{min-height:clamp(42px,6cqh,68px);padding:.17em}
@@ -912,7 +958,6 @@ body:not(.portrait) .cupWin p{display:none}
  .portrait .mainButtons{bottom:4.48%;gap:1cqh 2cqw}
  .portrait .mainButtons .play{min-height:43px}
  .portrait .mainButtons button:not(.play){min-height:39px;padding-block:.1em}
- .portrait .home #scene{background-position:50% 59%}
  .portrait .meetBody{gap:1.26cqh}
  .portrait .meetIntro{padding:.44em}
  .portrait .meetIntro p{font-size:12px}
@@ -5029,7 +5074,7 @@ function options(){
 function about(){
   modal('about',`<h1>Лапки в такт</h1><p>Пиксельное путешествие Хлои и Эйвы, двух аусси из «Дневника Хлои». Музыка звучит в реальном времени. Для точной игры попробуй проводные наушники.</p>
     <p>За основу взяли правила аджилити РКФ и тренировки из «Дневника Хлои». Короткие связки, ритм, сердца и портал придуманы для игры.</p>
-    <p class="minor">Прогресс хранится на этом устройстве. Платежей нет. Версия 1.1. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
+    <p class="minor">Прогресс хранится на этом устройстве. Платежей нет. Версия 1.1.1. Иллюстрации созданы с помощью ИИ. Шрифты Press Start 2P и Russo One распространяются по SIL OFL 1.1.</p>
     ${btn('settings','К настройкам','gold')}`,'aboutSheet');
 }
 function relayLevel(){
