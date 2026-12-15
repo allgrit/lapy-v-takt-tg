@@ -658,6 +658,20 @@ header>.row{margin-left:auto;font-size:var(--btn);gap:.75em}
  .portrait .saves{bottom:.4%}
 }
 
+
+.batonCard{display:flex;align-items:center;background:#12112d;color:var(--mint);gap:.9em;padding:.54em .69em;box-shadow:0 1px #504a73;font-size:var(--txt)}
+.batonCard .face{width:2em}
+.batonCard b{margin-left:auto;color:var(--coral)}
+@container(max-height:625px){.batonCard{font-size:12px}}
+
+
+.tuneBtn{color:var(--mint);font-size:var(--txt)}
+#tapBeat{width:min(30cqw,22cqh);height:min(30cqw,22cqh);border-radius:50%;align-self:center;background:#403c65;color:var(--gold);border:.3em solid var(--gold);box-shadow:0 .36em #aa4f31,0 .58em #180e2f;transition:transform .08s}
+#tapBeat svg{width:68%;height:68%}
+#tapBeat.strike{transform:scale(.95);color:var(--ink);background:var(--gold)}
+#tuneActions button{padding-inline:.22em}
+@container(max-height:590px){.settingsSheet{gap:1.2cqh}}
+
 </style>
 </head>
 <body>
@@ -1168,6 +1182,11 @@ const host=(()=>{
 
   window.Band = {
     unlock, play, stop, fx,
+    metronome(time){
+      if(!ctx)return;
+      hit(master,time,'kick',.33);
+      hit(master,time,'tap',.55,1.12);
+    },
     now: () => ctx ? ctx.currentTime : 0,
     volume(v) {
       volume = Math.min(1, Math.max(0, v));
@@ -3234,9 +3253,9 @@ try{
   if(settings.adventure?.signature===1)Object.assign(progress,settings.adventure);
 }catch{storage=false}
 let who=settings.who,selected=clamp(settings.level,0,8),focus=clamp(progress.focus,0,47),chapter=Math.floor(focus/8);
-let screen='home',previous='home',context='home',screenAt=0,r,lock=0,tour=null,relay=null,practice=false,encore=false;
+let screen='home',previous='home',context='home',r,lock=0,tour=null,relay=null,practice=false,encore=false;
 let page=0,readFrom='map',soundtrack='',toastTimer,markup=null;
-const scene=$('scene'),toast=$('toast'),stage=$('stage');
+const scene=$('scene'),toast=$('toast');
 function store(){
   settings.who=who;settings.level=selected;settings.adventure=progress;
   try{localStorage.setItem('lapytakt-v1',JSON.stringify(settings))}catch{storage=false}
@@ -3258,7 +3277,7 @@ function display(next,html,bg=regions[chapter].slug){
   const old=screen;
   screen=next;game.className=next;game.dataset.region=bg;game.style.setProperty('--accent',regions[chapter].color);
   document.body.classList.toggle('calm',settings.calm);
-  if(old!==next){screenAt=performance.now();toast.classList.remove('visible')}
+  if(old!==next){toast.classList.remove('visible')}
   menu.innerHTML=html;menu.scrollTop=0;host.screenChanged(next);
   if(next!=='playing'&&next!=='paused'){
     c.clearRect(0,0,640,360);h.clearRect(0,0,640,360);
@@ -3335,24 +3354,31 @@ function chart(){
     ${nodes}<canvas id="scout" width="106" height="76" style="left:${x}%;top:${y}%"></canvas></div>`;
 }
 function launchers(){
-  return `<div class="actions">${btn('practice','Тренировка','train')+btn('start',icon('play')+(savedLeg()?'Продолжить':'На старт'),'gold')}</div>`;
+  return `<div class="actions">${(savedLeg()?btn('freshRun','Сначала','train'):btn('practice','Тренировка','train'))+btn('start',icon('play')+(savedLeg()?'Продолжить':'На старт'),'gold')}</div>`;
+}
+function handoverCard(checkpoint){
+  const leg=checkpoint.reports.length,whoNext=(checkpoint.who+leg)%2;
+  const hearts=3-checkpoint.reports.at(-1).refusals;
+  return `<div class="batonCard">${face(3+whoNext)}
+    <span>${runners[whoNext]} · Арена ${leg+1} из ${routesPerStage[focus%8]}</span>
+    <b>${icon('heart')} ${hearts}</b></div>`;
 }
 function dossier(){
   const n=focus%8,zone=regions[chapter],races=festival(focus,encore),obstacles=totals(races.map(l=>({points:l.obstacles.length})));
   const best=(encore?progress.crowns:progress.results)[focus],open=available(progress,focus);
-  const format=encore?'На бис':formats[n];
+  const checkpoint=savedLeg(),leg=checkpoint?.reports.length||0,format=encore?'На бис':formats[n];
   return `<aside class="dossier">
     <div class="dossierTop"><b>${two(n+1)} · ${format}</b>${starBar(starCount(best))}</div>
     <h2>${zone.places[n]}</h2>
     <div class="preview">
      <button class="miniField" data-act="preview" aria-label="Посмотреть схему"><canvas width="480" height="270" id="mini"></canvas>${icon('full')}</button>
-     <div class="metrics"><span>${icon('note')}${races[0].bpm} BPM</span>
+     <div class="metrics"><span>${icon('note')}${races[leg].bpm} BPM</span>
      <span>${icon('flag')}Снарядов ${obstacles}</span>
      <span>${icon('map')}Арен ${races.length}</span></div>
     </div>
-    <p>${open?zone.challenges[n]:requirement(progress,focus)}</p>
+    <p>${checkpoint?'Сохранено '+totals(checkpoint.reports)+' очков.':open?zone.challenges[n]:requirement(progress,focus)}</p>
     ${best?'<div class="pb">Рекорд '+best.points+'</div>':''}
-    ${open?dogPick(races.length>1?'Первая':'Бежит')+launchers():btn('firstOpen',icon('flag')+'К открытому этапу','gold lockedHelp')}
+    ${open?(checkpoint?handoverCard(checkpoint):dogPick(races.length>1?'Первая':'Бежит'))+launchers():btn('firstOpen',icon('flag')+'К открытому этапу','gold lockedHelp')}
   </aside>`;
 }
 function mapScreen(){
@@ -3363,7 +3389,7 @@ function mapScreen(){
     ${stats()}${ib('settings','gear','Настройки')}</header>
     ${chart()}${dossier()}${nav('map')}
     ${pages(progress)===6?btn('encore',encore?'На бис +12 BPM':'Обычный темп','encore'):''}`);
-  renderMini('mini',arena(focus,0,encore));
+  renderMini('mini',arena(focus,savedLeg()?.reports.length||0,encore));
 
 }
 function renderMini(id,l){
@@ -3519,13 +3545,52 @@ function brief(first=false){
     ${first?controls():''}<p>${instruction}</p><p class="minor">${first?'Заходи с золотой плитки. Барьер и тоннель проходятся за один шаг. После всех номеров беги в портал.':l.name+' · '+l.bpm+' BPM'}</p>
     ${row(btn('leave','Назад')+btn('run',icon('play')+'Побежали!','gold'))}`,'guideSheet');
 }
+let calibration;
+function calibrate(){
+  if(settings.muted||settings.volume===0){toastMessage('Сначала включи звук в настройках');return}
+  modal('calibrate',`<h2>Поймай ритм</h2>
+    <p id="tuneText">Нажимай на лапку в такт щелчкам. Нужно восемь нажатий. Можно использовать пробел.</p>
+    <button id="tapBeat" type="button" aria-label="Отбить ритм">${icon('paw')}</button>
+    <div class="pips">${Array.from({length:8},()=>'<i></i>').join('')}</div>
+    <div class="row" id="tuneActions">${btn('back','Отмена')}</div>`,'guideSheet');
+  Band.stop();soundtrack='';
+  calibration={start:Band.now()+.55,last:-1,next:0,samples:[],beat:.78};
+  $('tapBeat').addEventListener('pointerdown',e=>{e.preventDefault();tapBeat()});
+  $('tapBeat').addEventListener('click',e=>{if(e.detail===0)tapBeat()});
+}
+function tuneTick(){
+  const q=calibration,now=Band.now();
+  if(!q||q.ready)return;
+  q.next=Math.max(q.next,Math.ceil((now-q.start-.03)/q.beat));
+  const when=q.start+q.next*q.beat;
+  if(when<now+.12){Band.metronome(Math.max(when,now));q.next++}
+}
+function tapBeat(){
+  const q=calibration;
+  if(screen!=='calibrate'||!q||q.ready)return;
+  const delta=Band.now()-q.start,n=Math.round(delta/q.beat);
+  if(n<=q.last||delta<-.18)return;
+  q.last=n;
+  q.samples.push(Math.round((delta-n*q.beat)*1000));
+  menu.querySelectorAll('.pips i')[q.samples.length-1].classList.add('on');
+  $('tapBeat').classList.add('strike');
+  setTimeout(()=>$('tapBeat')?.classList.remove('strike'),96);
+  if(q.samples.length!==8)return;
+  q.ready=true;
+  const sorted=q.samples.slice().sort((a,b)=>a-b);
+  const ok=sorted[5]-sorted[2]<150;
+  q.offset=clamp(Math.round((sorted[3]+sorted[4])/10)*5,-200,350);
+  $('tuneText').textContent=ok?'По ударам подходит задержка '+q.offset+' мс. Сейчас установлено '+settings.offset+' мс.':'Нажатия сильно разошлись. Попробуй ещё раз под звук щелчка.';
+  $('tapBeat').disabled=true;
+  $('tuneActions').innerHTML=btn('back','Назад')+btn('tune','Повтор')+(ok?btn('applyLag','Применить','gold'):'');
+}
 function options(){
   const knob=(label,id,value)=>`<div class="conf"><b>${label}</b>${btn(id+'-','−','','Уменьшить')}<span>${value}</span>${btn(id+'+','+','','Увеличить')}</div>`;
   const toggle=(label,id,t)=>btn(id,label+'<em>'+(t?'Вкл':'Выкл')+'</em>','toggle '+(t?'on':''));
   modal('settings',`<h1>Настройки</h1>
     ${knob('Громкость','vol',settings.muted?'Выкл':settings.volume+' / 10')}
     ${knob('Задержка','lag',settings.offset+' мс')}
-    <p class="minor">Если бит слышен позже вспышки, увеличь задержку.</p>
+    ${btn('tune',icon('note')+'Настроить по ударам','tuneBtn')}
     ${toggle('Подсказки на поле','hint',settings.guide)}
     ${toggle('Меньше вспышек','calm',settings.calm)}
     ${host.telegram?toggle('Вибрация','haptics',settings.haptics):''}
@@ -3747,7 +3812,7 @@ function goBack(){
     if(previous==='preview')return planScreen(plannedLeg);
     return leave();
   }
-  if(screen==='about')return options();
+  if(screen==='about'||screen==='calibrate')return options();
   if(screen==='preview'||screen==='intro'||screen==='result'||screen==='handoff')return leave();
   if(screen==='map'||screen==='arcade'||screen==='story')return home();
   if(screen==='relay')return arcade();
@@ -3814,13 +3879,15 @@ function act(id){
       if(page===5)finale();else if(readFrom==='diary')diary();else gotoChapter(page+1);break;
     case 'end':focus=47;chapter=5;encore=true;mapScreen();break;
     case 'encore':encore=!encore;mapScreen();toastMessage(encore?'На бис. Поворот поля, +12 BPM и без подсказок.':'Обычный темп');break;
-    case 'preview':planScreen();break;
+    case 'preview':planScreen(savedLeg()?.reports.length||0);break;
     case 'arcade':arcade();break;
     case 'relay':showRelay();break;
     case 'cup':startRelay();break;
     case 'continueCup':start();break;
     case 'back':goBack();break;
     case 'guide':previous=screen;lesson=0;help();break;
+    case 'tune':calibrate();break;
+    case 'applyLag':if(calibration?.ready){settings.offset=calibration.offset;store();options()}break;
     case 'lessonBack':lesson--;help();break;
     case 'lessonNext':if(lesson===4)goBack();else{lesson++;help()}break;
     case 'about':about();break;
@@ -3838,7 +3905,8 @@ function act(id){
     case 'start':case 'practice':launch(id==='practice',screen==='result');break;
     case 'run':start();break;
     case 'restart':restart();break;
-    case 'resetTour':if(screen==='paused')Band.resume();delete progress.baton;launch(practice,true);break;
+    case 'resetTour':if(screen==='paused')Band.resume();if(!practice&&savedLeg())delete progress.baton;launch(practice,true);break;
+    case 'freshRun':launch(false,true);break;
     case 'pause':pause();break;
     case 'resume':resume();break;
     case 'leave':leave();break;
@@ -3881,6 +3949,7 @@ const keymap={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowUp:'up',ArrowD
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
   const code=e.code,d=keymap[code];
+  if(screen==='calibrate'&&code==='Space'){e.preventDefault();tapBeat();return}
   if(code==='KeyM'){act('mute');return}
   if(code==='KeyR'&&['playing','result','paused'].includes(screen)){act('restart');return}
   if(screen==='playing'){
@@ -3917,7 +3986,8 @@ function frame(ms){
     h.clearRect(0,0,640,360);
     sync();raceTick();
     if(r.doneAt!==undefined&&r.beat-r.doneAt>1.08)postRace();
-  }else if(screen==='map'){
+  }else if(screen==='calibrate')tuneTick();
+  else if(screen==='map'){
     const scout=$('scout'),dc=scout.getContext('2d');
     dc.clearRect(0,0,106,76);dc.imageSmoothingEnabled=false;
     const active=available(progress,focus),phase=frac(t*.67);
