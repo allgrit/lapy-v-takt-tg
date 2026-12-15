@@ -991,8 +991,13 @@ body:not(.portrait) .cupWin p{display:none}
 }
 #statChoice .sheet>*{flex-shrink:0}
 #statChoice .statsIntro{display:flex;align-items:center;justify-content:center;gap:1.4cqw;margin-bottom:.42em}
-#statChoice .face{width:min(5.4cqw,10cqh);transform:rotate(-7deg)}
-#statChoice .face:last-child{transform:rotate(7deg)}
+#statChoice .statsDog{
+ position:relative;display:grid;place-items:center;flex:none;aspect-ratio:1;width:min(5.4cqw,10cqh);
+ background:#1c1a40;border-radius:.36em;color:var(--mint);transform:rotate(-7deg)
+}
+#statChoice .statsDog svg{width:64%;height:64%}
+#statChoice .statsDog .face{position:absolute;inset:0;width:100%}
+#statChoice .statsDog:last-child{color:#ff8799;transform:rotate(7deg)}
 #statChoice h2{font-size:max(19px,2.6cqw)}
 #statChoice .statsLead{color:var(--gold);font-size:var(--btn)}
 #statChoice .statsNote{color:var(--mute)}
@@ -1004,7 +1009,7 @@ body:not(.portrait) .cupWin p{display:none}
 .portrait #statChoice .sheet{width:min(92%,560px);padding:3.1cqh 5cqw;gap:1.65cqh}
 .portrait #statChoice .statsIntro{gap:2.1cqw}
 .portrait #statChoice h2{font-size:clamp(19px,5.4cqw,31px)}
-.portrait #statChoice .face{width:min(11.2cqw,7cqh)}
+.portrait #statChoice .statsDog{width:min(11.2cqw,7cqh)}
 .portrait #statChoice .statsActions{gap:2cqw}
 .portrait #statChoice button{font-size:clamp(13px,3.7cqw,21px)}
 .portrait #statChoice p{font-size:clamp(14px,3.84cqw,20px)}
@@ -4413,8 +4418,9 @@ window.LapkiStats=(()=>{
     panel.id='statChoice';panel.className='veil';panel.tabIndex=-1;
     panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     panel.setAttribute('aria-labelledby','statsTitle');panel.setAttribute('aria-describedby','statsDetails');
-    panel.innerHTML='<div class="sheet"><div class="statsIntro">'+face(3)+
-      '<h2 id="statsTitle">Статистика игры</h2>'+face(4)+'</div>'+
+    const portrait=id=>'<span class="statsDog" aria-hidden="true">'+icon('paw')+face(id)+'</span>';
+    panel.innerHTML='<div class="sheet"><div class="statsIntro">'+portrait(3)+
+      '<h2 id="statsTitle">Статистика игры</h2>'+portrait(4)+'</div>'+
       '<p class="statsLead">'+(enabled?'Статистика включена':'Поможешь настроить сложность трасс?')+'</p>'+
       '<p id="statsDetails">С твоего разрешения игра считает забеги, награды, ошибки, попадания в ритм и задержки. На tribe.tsdpu.org уходят итоги без имени, профиля и записи касаний.</p>'+
       '<p class="statsNote">'+(enabled?'При отключении отправка прекратится. Прогресс и награды сохранятся.':'Выбор не влияет на игру. Изменить его можно в настройках.')+'</p>'+
